@@ -1,0 +1,63 @@
+class_name Veri
+## Bütün sayılar tek yerde. Mantık birimi: hücre (1 hücre = 32 px).
+
+const HUCRE := 32.0
+const EN := 40
+const BOY := 46
+const YUZEY := 3 # bu satır ve altı yer altı; 2. satır yüzey yolu, 0-1 gökyüzü (geçilmez)
+const OCAK := Vector2i(20, 2) # savunulan ocak (yüzeyde)
+
+# Karolar
+enum { BOS, TOPRAK, TAS, KOMUR, DEMIR, KRISTAL, KAYA, DOLGU }
+const KAZI_SURE := {TOPRAK: 0.3, TAS: 0.8, KOMUR: 0.55, DEMIR: 0.95, KRISTAL: 1.5, DOLGU: 0.4}
+const KAZI_VERIR := {TAS: "tas", KOMUR: "komur", DEMIR: "demir", KRISTAL: "kristal", DOLGU: "tas"}
+const KEMIR_SURE := {TOPRAK: 1.4, DOLGU: 1.4, TAS: 3.5, KOMUR: 3.0, DEMIR: 4.0, KRISTAL: 5.0}
+
+# Zaman
+const GUNDUZ := 100.0
+const GECE := 55.0
+const GECE_SAYISI := 6 # 6. geceyi atlatınca kazanılır
+const DOGUS_SPAWN := 25.0 # gecenin ilk bu kadar saniyesinde yaratık çıkar
+
+# Oyuncu
+const HIZ := 4.6 # hücre/s
+const GOVDE := 0.34 # yarı genişlik (hücre)
+const CAN := 5
+const BAYGIN_SURE := 5.0
+const VURUS_ARA := 0.4
+const VURUS_MENZIL := 1.3
+const UZAK_SINIR := 12.0 # iki oyuncu en çok bu kadar hücre uzaklaşabilir (ortak kamera)
+
+# Ocak
+const OCAK_CAN := 100.0
+
+# Yapılar (tünel hücresine kurulur)
+const YAPILAR := [
+	{"id": "dolgu", "ad": "Dolgu", "gerek": {"tas": 2}, "not": "Tüneli kapatır, yol değişir"},
+	{"id": "kazik", "ad": "Kazık", "gerek": {"tas": 2, "demir": 1}, "not": "Üstünden geçen yaralanır"},
+	{"id": "fener", "ad": "Fener", "gerek": {"komur": 2}, "not": "Aydınlatır, yaratık yavaşlar"},
+	{"id": "kule", "ad": "Kıvılcım kulesi", "gerek": {"demir": 3, "komur": 2}, "not": "Yakındakine ateş eder"},
+]
+const KAZIK_HASAR := 1.0
+const KAZIK_ARA := 0.5
+const KAZIK_OMUR := 14
+const FENER_R := 3.5
+const FENER_YAVAS := 0.5
+const KULE_MENZIL := 4.5
+const KULE_ARA := 0.9
+
+# Yükseltmeler (ocakta)
+const YUKSELTMELER := [
+	{"id": "kazma", "ad": "Kazma", "seviye": [{"demir": 2}, {"demir": 4, "komur": 2}, {"demir": 5, "kristal": 1}], "not": "Kazı hızı"},
+	{"id": "silah", "ad": "Kürek", "seviye": [{"demir": 2, "komur": 1}, {"kristal": 2}, {"kristal": 3, "demir": 2}], "not": "Vuruş gücü"},
+	{"id": "onar", "ad": "Ocağı onar", "seviye": [{"komur": 3, "tas": 3}], "not": "+25 ocak canı; her onarım pahalanır, gece yapılmaz"},
+]
+
+# Yaratıklar
+const YARATIK := {
+	"surungen": {"can": 3.0, "hiz": 1.9, "hasar": 12.0, "kemirir": false, "r": 0.3},
+	"kemirgen": {"can": 5.0, "hiz": 1.2, "hasar": 15.0, "kemirir": true, "r": 0.32},
+	"dev": {"can": 40.0, "hiz": 0.75, "hasar": 40.0, "kemirir": true, "r": 0.45},
+}
+const OYUNCU_HASAR_ARA := 0.8
+const SILAH_ARTIS := 0.6 # kürek düzeyi başına vuruş gücü artışı
