@@ -22,6 +22,8 @@ const KAYA := Color(0.17, 0.15, 0.18)
 const KAYA_KENAR := Color(0.26, 0.24, 0.28)
 const DOLGU := Color(0.55, 0.47, 0.38)
 const DOLGU_DERZ := Color(0.36, 0.3, 0.24)
+const DUVAR := Color(0.42, 0.44, 0.5)
+const DUVAR_DERZ := Color(0.22, 0.23, 0.28)
 
 # Gökyüzü
 const GUN_UST := Color(0.55, 0.62, 0.7)

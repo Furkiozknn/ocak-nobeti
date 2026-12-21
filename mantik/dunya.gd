@@ -14,7 +14,7 @@ var gece := false
 var saat := 0.0 # evrenin içindeki süre (gündüz ya da gece başından beri)
 var t := 0.0 # toplam süre
 var ocak_can := Veri.OCAK_CAN
-var yukselt := {"kazma": 0, "silah": 0}
+var yukselt := {"kazma": 0, "silah": 0, "zirh": 0}
 var onarim := 0 # yapılan onarım sayısı (bedel artar)
 var bitti := false
 var kazandi := false
@@ -169,15 +169,20 @@ static func dalga_listesi(g: int, kisi: int, yuva: int) -> Array:
 	var i := clampi(g - 1, 0, 5)
 	var sur: int = [2, 4, 6, 8, 10, 12][i]
 	var kem: int = [2, 3, 4, 5, 6, 8][i]
+	var yar: int = [0, 0, 1, 2, 3, 4][i]
 	var dev := 1 if g >= Veri.GECE_SAYISI else 0
 	if kisi == 1:
 		sur = int(ceil(sur * 0.75))
 		kem = int(ceil(kem * 0.75))
+		yar = int(ceil(yar * 0.75))
 	var turler: Array = []
 	for k in kem:
 		turler.append("kemirgen")
 	for k in sur:
 		turler.append("surungen")
+	# Yarasalar sürüngenlerin arasına karışır.
+	for k in yar:
+		turler.insert(mini(turler.size(), kem + int((k + 0.5) * sur / yar) + k), "yarasa")
 	var liste: Array = []
 	var n := turler.size()
 	for k in n:
@@ -338,12 +343,13 @@ func yapi_kur(i: int, id: String) -> bool:
 		return false
 	var kendi := hucre(o["p"])
 	var on := hucre((o["p"] as Vector2) + (o["yon"] as Vector2) * 1.0)
-	var adaylar := [on] if id == "dolgu" else [kendi, on]
+	var tikar := id == "dolgu" or id == "duvar" # tüneli tıkayanlar öndeki hücreye konur
+	var adaylar := [on] if tikar else [kendi, on]
 	for c: Vector2i in adaylar:
 		if _kurulabilir(c, id):
 			_harca(bilgi["gerek"])
-			if id == "dolgu":
-				harita.koy(c.x, c.y, Veri.DOLGU)
+			if tikar:
+				harita.koy(c.x, c.y, Veri.DOLGU if id == "dolgu" else Veri.DUVAR)
 				yapilar.erase(c)
 			else:
 				yapilar[c] = {"tur": id, "omur": Veri.KAZIK_OMUR, "t": 0.0}
@@ -358,7 +364,7 @@ func yapi_kur(i: int, id: String) -> bool:
 func _kurulabilir(c: Vector2i, id: String) -> bool:
 	if harita.kati(c.x, c.y) or c == Veri.OCAK or c.y < Veri.YUZEY - 1:
 		return false
-	if id == "dolgu":
+	if id == "dolgu" or id == "duvar":
 		if c.y < Veri.YUZEY:
 			return false
 		# Gövdesi hücreye taşan oyuncu ya da yaratık varsa dolgu konmaz (içine gömülmesin).
@@ -408,7 +414,7 @@ func _yapilar_adim(dt: float) -> void:
 		y["t"] = float(y["t"]) - dt
 		if y["tur"] == "kazik" and y["t"] <= 0.0:
 			for yr: Dictionary in yaratiklar:
-				if hucre(yr["p"]) == c:
+				if hucre(yr["p"]) == c and not Veri.YARATIK[yr["tur"]].get("ucar", false):
 					_yarala(yr, Veri.KAZIK_HASAR, merkez(c))
 					y["omur"] = int(y["omur"]) - 1
 					y["t"] = Veri.KAZIK_ARA
@@ -462,10 +468,10 @@ func _yaratiklar_adim(dt: float) -> void:
 		var simdi := _alan(alan, c)
 		# Ocağa vardı mı?
 		if (y["p"] as Vector2).distance_to(ocak_merkez()) < 0.7:
-			var zarar: float = float(bilgi["hasar"]) * (0.7 if kolay else 1.0)
+			var zarar: float = float(bilgi["hasar"]) * (0.7 if kolay else 1.0) * (1.0 - Veri.ZIRH_AZALT * int(yukselt["zirh"]))
 			ocak_can -= zarar
 			sayac["ocak_hasar"] += zarar
-			olaylar.append({"tur": "ocak_vuruldu", "p": y["p"], "hasar": zarar})
+			olaylar.append({"tur": "ocak_vuruldu", "p": y["p"], "hasar": zarar, "yaratik": y["tur"]})
 			y["can"] = 0.0
 			olen.append(y)
 			continue
@@ -494,7 +500,7 @@ func _yaratiklar_adim(dt: float) -> void:
 		var hiz: float = bilgi["hiz"]
 		y["yavas"] = _fenerde(y["p"])
 		if y["yavas"]:
-			hiz *= Veri.FENER_YAVAS
+			hiz *= float(bilgi.get("fener", Veri.FENER_YAVAS))
 		if sonraki == c:
 			# Hücre ortasına yürü (ocak hücresi de bu durumda).
 			y["p"] = (y["p"] as Vector2).move_toward(merkez(c), hiz * dt)
@@ -572,7 +578,7 @@ func _alanlari_hesapla() -> void:
 				son += 1
 	# Kemirme alanı: kovalı Dijkstra (Dial). Bedel onda bir saniye; katı hücre kemirme süresi kadar pahalı.
 	var tablo := PackedInt32Array()
-	tablo.resize(8)
+	tablo.resize(Veri.DUVAR + 1)
 	tablo[Veri.BOS] = 10
 	for k: int in Veri.KEMIR_SURE:
 		tablo[k] = 10 + int(round(float(Veri.KEMIR_SURE[k]) * 11.0))

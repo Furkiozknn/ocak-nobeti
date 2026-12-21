@@ -7,6 +7,7 @@ signal istek(eylem: String, veri: Variant)
 var mod := "menu" # menu, oyun, duraklat, son
 var dunya: Dunya
 var ses_acik := true
+var muzik_acik := true
 var web := false
 var kolay := false
 var oyuncu_sayisi := 1
@@ -196,12 +197,13 @@ func _menu(e: Vector2) -> void:
 	sahne_s.oyuncu_ciz(self, m + Vector2(-60, 108), 0, 2.2, Vector2.RIGHT, sin(zaman * 6.0) * 0.6, false, false, zaman)
 	sahne_s.yaratik_ciz(self, m + Vector2(80, 116), "kemirgen", 2.0, 0.0, false, zaman)
 	sahne_s.yaratik_ciz(self, m + Vector2(140, 104), "surungen", 1.6, 0.0, false, zaman)
+	sahne_s.yaratik_ciz(self, m + Vector2(215, 96), "yarasa", 2.2, 1.0, false, zaman)
 	var g := 360.0
 	var y := m.y + 168
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y, g, 54), "Tek kişi", "kisi", 1, 28, true)
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 66, g, 54), "İki kişi (kazıcı ve bekçi)", "kisi", 2, 24, true)
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 132, g * 0.49, 46), "Zorluk: " + ("Kolay" if kolay else "Normal"), "zorluk", null, 20)
-	_dugme(Rect2(e.x * 0.5 + g * 0.01, y + 132, g * 0.49, 46), "Ses: " + ("Açık" if ses_acik else "Kapalı"), "ses", null, 20)
+	_dugme(Rect2(e.x * 0.5 + g * 0.01, y + 132, g * 0.49, 46), "Ses: " + (("Açık" if muzik_acik else "Müziksiz") if ses_acik else "Kapalı"), "ses", null, 20)
 	if not web:
 		_dugme(Rect2(e.x * 0.5 - g * 0.25, y + 190, g * 0.5, 42), "Çıkış", "cikis", null, 20)
 	var en_iyi := int(kayit.get("en_iyi_gece", 0))
@@ -213,7 +215,7 @@ func _menu(e: Vector2) -> void:
 		_yazi(Vector2(0, e.y - 18), "Bekçi: oklar  Enter  Sağ Shift  Sağ Ctrl", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	else:
 		_yazi(Vector2(0, e.y - 50), "Kazıcı: W A S D, Boşluk vur, Q seç, E kur      Bekçi: yön tuşları, Enter vur, Sağ Shift seç, Sağ Ctrl kur", 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
-		_yazi(Vector2(0, e.y - 22), "Tek kişide iki takım da çalışır. Ocaktayken 1, 2, 3 ile yükselt. Esc duraklatır.", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
+		_yazi(Vector2(0, e.y - 22), "Tek kişide iki takım da çalışır. Ocaktayken 1-4 ile yükselt. Esc duraklatır.", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 
 
 func _hud(e: Vector2) -> void:
@@ -253,7 +255,7 @@ func _hud(e: Vector2) -> void:
 		_yazi(Vector2(x + 26, 44), str(dunya.canta[k]), 22, Renk.YAZI, -1, HORIZONTAL_ALIGNMENT_LEFT, 4)
 		x += 66
 	# Yükseltme düzeyleri.
-	_yazi(Vector2(cx - 10, 82), "Kazma %d   Kürek %d" % [int(dunya.yukselt["kazma"]), int(dunya.yukselt["silah"])], 17, Renk.SOLUK, 274, HORIZONTAL_ALIGNMENT_RIGHT, 4)
+	_yazi(Vector2(cx - 10, 82), "Kazma %d   Kürek %d   Zırh %d" % [int(dunya.yukselt["kazma"]), int(dunya.yukselt["silah"]), int(dunya.yukselt["zirh"])], 17, Renk.SOLUK, 274, HORIZONTAL_ALIGNMENT_RIGHT, 4)
 	# Bildirimler ve büyük yazı.
 	var y := 130.0
 	for n: Dictionary in _bildirim:
@@ -287,7 +289,8 @@ func _hud(e: Vector2) -> void:
 
 
 func _ocak_panel(e: Vector2) -> void:
-	var r := Rect2(e.x * 0.5 - 300, 74, 600, 92)
+	var gen := 14.0 + Veri.YUKSELTMELER.size() * 194.0
+	var r := Rect2(e.x * 0.5 - gen * 0.5, 96, gen, 92)
 	_panel(r)
 	_yazi(Vector2(r.position.x, r.position.y + 26), "Ocak: yükselt", 19, Renk.ISIK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	for k in Veri.YUKSELTMELER.size():
@@ -313,6 +316,8 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 	var o: Dictionary = dunya.oyuncular[i]
 	var n := Veri.YAPILAR.size()
 	var kg := 132.0
+	if dunya.oyuncular.size() == 2:
+		kg = minf(kg, (e.x * 0.5 - 32.0) / n - 6.0)
 	var gen := n * (kg + 6.0)
 	var x0 := e.x * 0.5 - gen * 0.5
 	if dunya.oyuncular.size() == 2:
@@ -328,7 +333,11 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 		draw_rect(r, Color(Renk.PANEL, 0.88 if secili else 0.65))
 		draw_rect(r, Renk.OYUNCU[i] if secili else Renk.MUREKKEP, false, 3.0 if secili else 2.0)
 		_yapi_simge(r.position + Vector2(18, 26), y["id"])
-		_yazi(r.position + Vector2(36, 22), y["ad"].split(" ")[0], 16, Renk.YAZI if yeter else Renk.SOLUK)
+		var ad: String = y["ad"].split(" ")[0]
+		var fb := 21 if kucuk else 16
+		while fb > 12 and _font.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x > kg - 40.0:
+			fb -= 1
+		draw_string(_font, r.position + Vector2(36, 22), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, Renk.YAZI if yeter else Renk.SOLUK)
 		_bedel_yaz(r.position + Vector2(32, 46), y["gerek"], 15)
 
 
@@ -339,6 +348,12 @@ func _yapi_simge(m: Vector2, id: String) -> void:
 			draw_line(m + Vector2(-11, -3), m + Vector2(11, -3), Renk.DOLGU_DERZ, 2.0)
 			draw_line(m + Vector2(-11, 5), m + Vector2(11, 5), Renk.DOLGU_DERZ, 2.0)
 			draw_line(m + Vector2(0, -11), m + Vector2(0, -3), Renk.DOLGU_DERZ, 2.0)
+		"duvar":
+			draw_rect(Rect2(m - Vector2(11, 11), Vector2(22, 22)), Renk.DUVAR)
+			draw_line(m + Vector2(-11, -1), m + Vector2(11, -1), Renk.DUVAR_DERZ, 2.0)
+			draw_line(m + Vector2(0, -11), m + Vector2(0, -1), Renk.DUVAR_DERZ, 2.0)
+			draw_rect(Rect2(m + Vector2(-11, -8), Vector2(22, 2)), Renk.DEMIR)
+			draw_rect(Rect2(m + Vector2(-11, 5), Vector2(22, 2)), Renk.DEMIR)
 		"kazik":
 			for k in 3:
 				var x := -8.0 + k * 8.0
@@ -366,6 +381,8 @@ func siradaki() -> String:
 				yakin = true
 		if yakin:
 			return "Ocağa yaklaşıyorlar! Kuyunun başında dur, %s ile vur." % vur
+		if dunya.gun == 3 and dunya.saat < 12.0:
+			return "Yarasalar kazığın üstünden uçar. Fener ışığında yavaşlarlar."
 		return "Turkuaz çizgi açık tünelden, kızıl çizgi kemirerek gelecekleri yol."
 	if dunya.gun == 1 and dunya.saat < 8.0:
 		return "Yön tuşuna basılı tutarak kaz. Kömür siyah, demir pas rengi damarlarda."
@@ -373,6 +390,10 @@ func siradaki() -> String:
 		for b: bool in dunya.bagli:
 			if b:
 				return "Bir mağaraya açık yol var! Tünele dolgu koy (Q ile seç, E ile kur)."
+		if dunya.gun == 3:
+			return "Bu gece yarasalar da gelir: kazık işlemez, fener ve kule kur."
+		if dunya.gun >= 2 and int(dunya.yukselt["zirh"]) == 0 and dunya.karsilar({"tas": 4, "komur": 2}):
+			return "Ocağa dön: 3 ile ocak zırhı al, gelen hasar azalır."
 		return "Gece geliyor. Kuyuya kazık ya da kule kur, ocağın başına dön."
 	if dunya.gun == 1 and kaynak < 4:
 		return "Kaz ve topla. Görülmemiş karanlıkta mağaralar var; onlara tünel açma."
@@ -395,7 +416,7 @@ func _duraklat(e: Vector2) -> void:
 	_dugme(Rect2(x, r.position.y + 84, g, 48), "Devam", "surdur", null, 24, true)
 	_dugme(Rect2(x, r.position.y + 144, g, 48), "Yeniden başla", "tekrar", null, 22)
 	_dugme(Rect2(x, r.position.y + 204, g * 0.48, 44), "Menü", "menu", null, 20)
-	_dugme(Rect2(x + g * 0.52, r.position.y + 204, g * 0.48, 44), "Ses: " + ("Açık" if ses_acik else "Kapalı"), "ses", null, 18)
+	_dugme(Rect2(x + g * 0.52, r.position.y + 204, g * 0.48, 44), "Ses: " + (("Açık" if muzik_acik else "Müziksiz") if ses_acik else "Kapalı"), "ses", null, 18)
 
 
 func _son_panel(e: Vector2) -> void:

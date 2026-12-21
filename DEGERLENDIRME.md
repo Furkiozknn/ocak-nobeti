@@ -1,6 +1,41 @@
 # Ocak Nöbeti: değerlendirme (19.12.2026)
 
-**Genel not: 6,5 / 10.** Özgün kural gerçekten oyunu belirliyor: tünel ve tuzak kuranlar kazanıyor, düz aşağı kazan kaybediyor. Görünüş ayırt edici. Eksikler: müzik, içerik çeşidi (3 yaratık, 4 yapı) ve gecelerin birbirine benzemesi.
+**Genel not: 7 / 10 (0.2; 0.1'de 6,5).** Özgün kural gerçekten oyunu belirliyor: tünel ve tuzak kuranlar kazanıyor, düz aşağı kazan kaybediyor. Görünüş ayırt edici. 0.2 en büyük iki eksiği kapattı: müzik ve içerik çeşidi (yarasa, duvar, ocak zırhı). Kalan eksik: gecelerin birbirine benzemesi.
+
+## 0.2'de ne değişti (19.12.2026)
+
+| Ekleme | Ne yapar | Neden bu |
+|---|---|---|
+| Yarasa (3. geceden) | Açık tünelden hızlı uçar, kazığın üstünden geçer, fener ışığında ×0,3 hıza düşer | 0.1'de kazık yığmak her geceyi çözüyordu; artık fener ve kule de gerekiyor |
+| Duvar (3 taş, 1 demir) | Tüneli kapatır; kemirgen 8 sn'de deler (dolgu 1,4 sn) | Kızıl kemirme yolunu yönlendirmenin yolu; dolgu yalnız açık yolu kesiyordu |
+| Ocak zırhı (3 düzey) | Ocağa gelen hasar düzey başına %15 azalır | Demir ve kristale ikinci bir harcama yeri; ilk düzey demirsiz, kule ile yarışmasın |
+| Müzik | Kodla üretilmiş iki kısık döngü: gündüz la minör pentatonik (76 vuruş), gece re minör nabız (92 vuruş) | Kare başına 2,5 ms dilimlerle üretilir, açılışta takılma yok; ses düğmesi Açık / Müziksiz / Kapalı |
+
+**Denge (0.2 son ölçüm, tek kişi, Normal):**
+
+| | Ölçüm |
+|---|---|
+| Yapı kuran 5 profil | 3/3 |
+| Acemi | 0/3 |
+| İdareli | 0/3 |
+| Yayıncı | 3/3 |
+| Kolayda acemi, idareli, yayıncı | 3/3, 3/3, 3/3 |
+| İki kişi sıradan+sıradan | 3/3 |
+| İki kişi acemi+hırslı | 3/3 |
+| İki kişi yayıncı+hikâye | 2/3 |
+
+İlk 0.2 denemesinde iki kişilik ikililer 1/3'e düşmüştü. Nedeni: yarasa sayısı 2-5 arasındaydı ve zırh, kuleyle aynı demiri tüketiyordu. Düzeltme:
+- Yarasa sayısı geceye göre 1, 2, 3, 4'e indi.
+- Zırhın ilk düzeyi taş ve kömüre çevrildi.
+
+**fps (960x540, dikey eşitleme kapalı, 3. gece):**
+- Tek kişi: ort. 225, en kötü %1 130.
+- İki kişi: ort. 150, en kötü %1 97.
+- Dikey eşitleme açıkken bu makinede ekran tazeleme hızı ~24-26 Hz göründü, kare hızı o sınırda kaldı. Bu, oyunun değil ekran ayarının sınırı: her şey gizliyken de aynı.
+
+**Testler:**
+- Mantık 100/100 (0.2 için 7 yeni denetim).
+- Tıklama testi 18/18; 1280x720 ve 640x360'ta.
 
 ## 1. Rakiplerle karşılaştırma
 

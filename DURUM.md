@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti.
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.2 (19.12.2026; 0.1 yayında).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -11,6 +11,8 @@
   - Taş, kömür, demir ve kristal topla.
   - Ocakta kazmayı, küreği yükselt ya da ocağı onar.
 - **Gece** (55 sn): yaratıklar derindeki üç mağaradan çıkıp ocağa yürür.
+  - Sürüngen açık tünelden koşar; kemirgen ve dev kayayı kemirir.
+  - **Yarasa** (0.2, 3. geceden): açık tünelden hızla uçar, kazığın üstünden geçer, fener ışığında çok yavaşlar.
 - **Kazan / kaybet:** 6 geceyi atlatırsan kazanırsın. Ocağın canı biterse kaybedersin.
 
 ### Özgün kural
@@ -30,6 +32,7 @@
 | Yapı | Bedel | Etki |
 |---|---|---|
 | Dolgu | 2 taş | Tüneli kapatır |
+| Duvar (0.2) | 3 taş, 1 demir | Tüneli kapatır; kemirgen dolguyu 1,4 sn'de, duvarı 8 sn'de deler, bu yüzden kızıl yol duvarın çevresinden dolaşır |
 | Kazık | 2 taş, 1 demir | Üstünden geçeni yaralar |
 | Fener | 2 kömür | Aydınlatır, yaratık yavaşlar |
 | Kıvılcım kulesi | 3 demir, 2 kömür | Yakındakine ateş eder |
@@ -38,7 +41,8 @@
 
 - **Kazıcı:** WASD ile yürür ve kazar, Boşluk vurur, Q seçer, E kurar.
 - **Bekçi:** yön tuşları, Enter vurur, Sağ Shift seçer, Sağ Ctrl kurar. Bekçi daha yavaş kazar.
-- Çanta ortaktır. Ocak yükseltmesi 1, 2, 3 tuşlarıyla ya da panele tıklayarak alınır.
+- Çanta ortaktır. Ocak yükseltmesi 1-4 tuşlarıyla ya da panele tıklayarak alınır: kazma, kürek, ocak zırhı (0.2; düzey başına ocağa gelen hasar %15 azalır), onarım.
+- **Müzik** (0.2): kodla üretilmiş iki kısık döngü (gündüz la minör pentatonik, gece re minör nabız). Menüdeki ses düğmesi Açık / Müziksiz / Kapalı arasında döner.
 
 **Tek kişi:** iki takımın tuşları da çalışır. Gece daha az yaratık gelir (×0,7).
 
@@ -69,14 +73,13 @@
 
 ## Ölçümler ve testler (19.12.2026)
 
-- **Mantık testleri:** 93/93. İçinde tek ve iki kişilik birer tam bot oyunu var.
+- **Mantık testleri:** 100/100. İçinde tek ve iki kişilik birer tam bot oyunu var.
 - **Tıklama testi:** 18/18, hem 1280x720 hem 640x360.
-- **Profiller** (Normal, tek kişi, 3 harita):
-  - Yapı kuran 5 profil 3/3 kazanıyor.
-  - Acemi 0/3, idareli 0/3, yayıncı 1/3.
-  - Kolayda acemi 2/3, idareli 3/3, yayıncı 3/3.
-  - İki kişilik üç ikilinin hepsi 3/3.
-- **fps (960x540):** tek kişi ~70 (en kötü %1 ~40-50); iki kişide geç oyun ~52 (en kötü %1 ~38).
+- **Profiller (0.2, Normal, tek kişi, 3 harita):**
+  - Yapı kuran 5 profil 3/3; acemi 0/3, idareli 0/3, yayıncı 3/3.
+  - Kolayda acemi, idareli ve yayıncı 3/3.
+  - İki kişilik ikililer: 3/3, 3/3, 2/3.
+- **fps (960x540, `--olc` dikey eşitlemeyi kapatır):** 0.2, 3. gece: tek kişi ort. 225, iki kişi ort. 150 (en kötü %1 130 / 97).
 - **Ekran denetimi:** menü, oyun ve son paneli 960x540 ve 640x360'ta, tek ve iki kişide sığıyor. Pencere 460 px'ten alçaksa küçük yazılar büyür, düğme yazısı düğmeye sığdırılır.
 - Ayrıntı ve ilk/son karşılaştırma: DEGERLENDIRME.md.
 
@@ -87,7 +90,7 @@
 
 ## Bilinen eksikler
 
-- Müzik yok; yalnız efekt, gece uğultusu ve kalp atışı.
+- Müzik bu oturumda dinlenmedi: üretim süresi ve seviyesi ölçüldü (tepe 0,37, kırpılma yok), kulakla denenmedi.
 - Tuş atama yok.
 - Dokunmatik denetim yok.
 - Tarayıcı dışa aktarımı ana oturumun işi (`export_presets.cfg` ana oturumda).

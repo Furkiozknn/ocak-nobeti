@@ -318,6 +318,8 @@ func _karo_renk(k: int) -> Color:
 			return Renk.KRISTAL
 		Veri.DOLGU:
 			return Renk.DOLGU
+		Veri.DUVAR:
+			return Renk.DUVAR
 	return Renk.TAS
 
 
@@ -434,6 +436,19 @@ func _karo(c: CanvasItem, r: Rect2, k: int, ton: int) -> void:
 			c.draw_line(p + Vector2(12, 0), p + Vector2(12, 11), d, 2.0)
 			c.draw_line(p + Vector2(22, 11), p + Vector2(22, 22), d, 2.0)
 			c.draw_line(p + Vector2(8, 22), p + Vector2(8, H), d, 2.0)
+		Veri.DUVAR:
+			# Demir kuşaklı iri taş bloklar.
+			c.draw_rect(r, Renk.DUVAR)
+			var d := Renk.DUVAR_DERZ
+			c.draw_line(p + Vector2(0, 16), p + Vector2(H, 16), d, 3.0)
+			c.draw_line(p + Vector2(16, 0), p + Vector2(16, 16), d, 3.0)
+			c.draw_line(p + Vector2(8, 16), p + Vector2(8, H), d, 3.0)
+			c.draw_line(p + Vector2(24, 16), p + Vector2(24, H), d, 3.0)
+			c.draw_rect(Rect2(p + Vector2(0, 4), Vector2(H, 3)), Renk.DEMIR.darkened(0.2))
+			c.draw_rect(Rect2(p + Vector2(0, 24), Vector2(H, 3)), Renk.DEMIR.darkened(0.2))
+			for x: float in [4.0, 28.0]:
+				c.draw_rect(Rect2(p + Vector2(x - 1, 4), Vector2(2, 3)), Renk.DEMIR.lightened(0.3))
+				c.draw_rect(Rect2(p + Vector2(x - 1, 24), Vector2(2, 3)), Renk.DEMIR.lightened(0.3))
 
 
 ## Işıktan etkilenen nesneler: yapılar, ocak gövdesi, çatlaklar, yaratık gövdeleri, oyuncular.
@@ -764,6 +779,21 @@ static func yaratik_ciz(n: CanvasItem, px: Vector2, tur: String, olcek: float, l
 			if goz:
 				n.draw_rect(Rect2(px + Vector2(-r * 0.55, -r * 0.2), Vector2(4, 4) * olcek), Renk.GOZ)
 				n.draw_rect(Rect2(px + Vector2(r * 0.25, -r * 0.2), Vector2(4, 4) * olcek), Renk.GOZ)
+		"yarasa":
+			# Kanat çırpar, havada hafifçe salınır.
+			var c := px + Vector2(0, sin(t * 6.0 + px.x * 0.05) * 3.0 * olcek)
+			var kanat := sin(t * 26.0 + px.y * 0.1) * 0.6
+			if gorunur:
+				for s: float in [-1.0, 1.0]:
+					var uc := c + Vector2(s * r * 2.6, -r * (0.4 + kanat * 1.4))
+					n.draw_colored_polygon(PackedVector2Array([c + Vector2(s * r * 0.4, -r * 0.3), uc,
+						c + Vector2(s * r * 1.9, r * 0.5), c + Vector2(s * r * 1.1, r * 0.2), c + Vector2(s * r * 0.4, r * 0.4)]), govde)
+				n.draw_circle(c, r * 0.8, govde)
+				n.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.6, -r * 0.5), c + Vector2(-r * 0.4, -r * 1.2), c + Vector2(-r * 0.1, -r * 0.6)]), govde)
+				n.draw_colored_polygon(PackedVector2Array([c + Vector2(r * 0.6, -r * 0.5), c + Vector2(r * 0.4, -r * 1.2), c + Vector2(r * 0.1, -r * 0.6)]), govde)
+			if goz:
+				n.draw_rect(Rect2(c + Vector2(-r * 0.5, -r * 0.25), Vector2(3, 3) * olcek), Renk.GOZ)
+				n.draw_rect(Rect2(c + Vector2(r * 0.5 - 3.0 * olcek, -r * 0.25), Vector2(3, 3) * olcek), Renk.GOZ)
 		"dev":
 			if gorunur:
 				n.draw_circle(px + Vector2(0, r * 0.2), r * 1.05, govde)

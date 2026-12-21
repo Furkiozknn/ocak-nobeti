@@ -100,8 +100,16 @@ func _istek(eylem: String, veri: Variant) -> void:
 			arayuz.kolay = kolay
 			_kaydet()
 		"ses":
-			ses.acik = not ses.acik
+			# Açık, müziksiz, kapalı arasında döner.
+			if ses.acik and ses.muzik_acik:
+				ses.muzik_acik = false
+			elif ses.acik:
+				ses.acik = false
+			else:
+				ses.acik = true
+				ses.muzik_acik = true
 			arayuz.ses_acik = ses.acik
+			arayuz.muzik_acik = ses.muzik_acik
 			_kaydet()
 		"cikis":
 			get_tree().quit()
@@ -178,7 +186,7 @@ func _tus_eylemi(k: int) -> void:
 					_tek_atim[i]["sec"] = true
 				if k in t[6]:
 					_tek_atim[i]["kur"] = true
-			var yk := {KEY_1: "kazma", KEY_2: "silah", KEY_3: "onar", KEY_KP_7: "kazma", KEY_KP_8: "silah", KEY_KP_9: "onar"}
+			var yk := {KEY_1: "kazma", KEY_2: "silah", KEY_3: "zirh", KEY_4: "onar", KEY_KP_7: "kazma", KEY_KP_8: "silah", KEY_KP_9: "zirh", KEY_KP_4: "onar"}
 			if yk.has(k):
 				_istek("yukselt", yk[k])
 		"duraklat":
@@ -248,6 +256,7 @@ func _process(dt: float) -> void:
 	sahne.guncelle(dt)
 	_sure_sahne += Time.get_ticks_usec() - t1
 	ses.surekli(dunya, dt, mod == "oyun")
+	ses.muzik(mod != "menu" and dunya.gece, dt)
 
 
 func _olaylari_isle() -> void:
@@ -274,14 +283,14 @@ func _olaylari_isle() -> void:
 			"yer_yok":
 				ses.cal("yetmez")
 				var id: String = o["id"]
-				arayuz.bildir("Dolgu önündeki boş tünele konur." if id == "dolgu" else "Buraya kurulmaz: boş bir tünelde dur.", Renk.KOTU, 2.0)
+				arayuz.bildir("Dolgu ve duvar önündeki boş tünele konur." if id in ["dolgu", "duvar"] else "Buraya kurulmaz: boş bir tünelde dur.", Renk.KOTU, 2.0)
 			"gece_onarilmaz":
 				arayuz.bildir("Ocak gece onarılmaz; sabahı bekle.", Renk.KOTU, 1.8)
 			"ocaga_gel":
 				arayuz.bildir("Yükseltmek için ocağa dön.", Renk.SOLUK, 1.5)
 			"yukseldi":
 				ses.cal("yukseldi")
-				var ad := {"kazma": "Kazma güçlendi!", "silah": "Kürek güçlendi!", "onar": "Ocak onarıldı!"}
+				var ad := {"kazma": "Kazma güçlendi!", "silah": "Kürek güçlendi!", "zirh": "Ocak zırhı kalınlaştı!", "onar": "Ocak onarıldı!"}
 				arayuz.bildir(ad.get(o["id"], ""), Renk.ISIK, 2.0)
 			"sec":
 				ses.cal("tik", 1.3, -4.0)
@@ -337,6 +346,7 @@ func _kaydet() -> void:
 	if _oto:
 		return
 	kayit["ses"] = ses.acik
+	kayit["muzik"] = ses.muzik_acik
 	kayit["kolay"] = kolay
 	var f := FileAccess.open(KAYIT, FileAccess.WRITE)
 	if f:
@@ -352,6 +362,8 @@ func _yukle() -> void:
 			if v is Dictionary:
 				kayit = v
 	ses.acik = bool(kayit.get("ses", true))
+	ses.muzik_acik = bool(kayit.get("muzik", true))
+	arayuz.muzik_acik = ses.muzik_acik
 	kolay = bool(kayit.get("kolay", false))
 	arayuz.ses_acik = ses.acik
 	arayuz.kolay = kolay
@@ -475,6 +487,8 @@ func _ekran_al() -> void:
 
 
 func _olc(sn: float) -> void:
+	# Ekran tazeleme hızı ölçümü kısmasın: ölçerken dikey eşitleme kapalı.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var kareler: Array = []
 	var bas := Time.get_ticks_usec()
 	var son := bas
@@ -515,7 +529,8 @@ func _tikla_testi() -> void:
 	await _tus(KEY_LEFT, 0.8)
 	sonuc.append(["tek kişide oklar da çalışır", (dunya.oyuncular[0]["p"] as Vector2).x < p1.x - 0.3])
 	await _tus(KEY_Q, 0.05)
-	sonuc.append(["Q yapı seçti", int(dunya.oyuncular[0]["secili"]) == 1])
+	await _tus(KEY_Q, 0.05)
+	sonuc.append(["Q yapı seçti (iki basış: kazık)", int(dunya.oyuncular[0]["secili"]) == 2])
 	dunya.canta = {"tas": 6, "komur": 4, "demir": 6, "kristal": 0}
 	var c0 := dunya.yapilar.size()
 	await _tus(KEY_E, 0.05)

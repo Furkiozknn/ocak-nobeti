@@ -14,16 +14,18 @@ survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; th
 
 ## Nasıl oynanır
 
-- **Gündüz** (100 sn): yandan kesit madende kaz; taş, kömür, demir ve kristal topla. Ocakta kazmayı ve küreği yükselt ya da ocağı onar.
+- **Gündüz** (100 sn): yandan kesit madende kaz; taş, kömür, demir ve kristal topla. Ocakta kazmayı, küreği ve ocak zırhını yükselt ya da ocağı onar.
 - **Gece** (55 sn): yaratıklar derindeki üç mağaradan çıkıp ocağa yürür.
 - Tünelin bir mağaraya değerse sürüngenler o tünelden doğrudan ocağa koşar; yol turkuaz kesik çizgiyle görünür.
 - Kemirgenler ve dev kayayı kemirerek yol açar; bu yol akşamüstü kızıl çizgiyle önceden gösterilir.
+- 3. geceden sonra yarasalar gelir: kazığın üstünden uçar, fener ışığında çok yavaşlar.
 - Düz aşağı inen tünel otoyol olur. Dolgu yolu keser ya da uzatır; kazık ve kule yolun üstüne kurulur.
 - 6 geceyi atlatırsan kazanırsın. Ocağın canı biterse kaybedersin.
 
 | Yapı | Bedel | Etki |
 |---|---|---|
 | Dolgu | 2 taş | Tüneli kapatır |
+| Duvar | 3 taş, 1 demir | Kemirgen dolguyu 1,4 sn'de, duvarı 8 sn'de deler |
 | Kazık | 2 taş, 1 demir | Üstünden geçeni yaralar |
 | Fener | 2 kömür | Aydınlatır, yaratık yavaşlar |
 | Kıvılcım kulesi | 3 demir, 2 kömür | Yakındakine ateş eder |
@@ -38,7 +40,7 @@ Zorluk: Normal ya da Kolay. Kolayda her üç yaratıktan biri gelmez ve ocak dah
 | Vur | Boşluk ya da F | Enter |
 | Yapı seç | Q | Sağ Shift |
 | Yapı kur | E | Sağ Ctrl |
-| Ocak yükseltmesi (kazma, kürek, onarım) | 1 / 2 / 3 ya da panele tıkla | |
+| Ocak yükseltmesi (kazma, kürek, zırh, onarım) | 1 / 2 / 3 / 4 ya da panele tıkla | |
 | Duraklat | Esc | |
 
 Tek kişilik oyunda iki tuş takımı da aynı karakteri oynatır.
@@ -64,13 +66,14 @@ Görseller ve sesler kodla üretilir; hazır görsel ya da ses dosyası yoktur.
 
 ## Bilinen eksikler
 
-Prototip. Müzik yok, tuş atama yok, dokunmatik denetim ve oyun kolu desteği yok. İçerik az: 3 yaratık, 4 yapı.
+Prototip. Tuş atama yok, dokunmatik denetim ve oyun kolu desteği yok. İçerik az: 4 yaratık, 5 yapı.
 Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle ve telefonda denenmedi.
 
 ## Sürüm
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
+- `v0.2.0`: yarasa (kazığı aşar, fenerde yavaşlar), taş duvar, ocak zırhı (3 düzey, düzey başına ocağa gelen hasar %15 az) ve kodla üretilmiş gündüz/gece müziği; ses düğmesi Açık / Müziksiz / Kapalı.
 
 ## Lisans
 

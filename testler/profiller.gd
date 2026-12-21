@@ -13,7 +13,7 @@ const PROFILLER := [
 	{"ad": "yayıncı", "cesaret": 1.0, "beceri": 0.85, "muhendis": false, "duz": 1.0},
 ]
 const YENILIK := ["kazdi_komur", "kazdi_demir", "kazdi_kristal", "kurdu", "yukseldi", "gece", "sabah", "yaratik_surungen",
-	"yaratik_kemirgen", "yaratik_dev", "oldu", "yol_acildi", "kemirdi", "ocak_vuruldu", "bayildi", "kule", "kazik"]
+	"yaratik_kemirgen", "yaratik_dev", "yaratik_yarasa", "oldu", "yol_acildi", "kemirdi", "ocak_vuruldu", "bayildi", "kule", "kazik"]
 
 
 static func bot_kur(pr: Dictionary, rol: String, tohum: int) -> Bot:
@@ -86,6 +86,8 @@ func _init() -> void:
 	var kolay := OS.get_environment("KOLAY") == "1"
 	print("Profil         | zafer | ort. gece | ocak | ilk cevher sn | ilk yapı sn | yol açtı | en uzun boşluk sn | yükseltme")
 	var suzgec := OS.get_environment("PROFIL").split(",", false)
+	if OS.get_environment("IKILI") == "1":
+		suzgec = PackedStringArray(["-"]) # yalnız ikililer
 	for pr: Dictionary in PROFILLER:
 		if not suzgec.is_empty() and not (pr["ad"] in suzgec):
 			continue
@@ -112,7 +114,7 @@ func _init() -> void:
 		var n := float(tohumlar.size())
 		print("%-14s | %d/%d   | %.1f       | %3d  | %.1f          | %.0f        | %.1f      | %d               | %.1f" % [pr["ad"], zafer, tohumlar.size(), gece / n, int(ocak / n), cevher / n, yapi / n, yol / n, bosluk, yuk / n])
 	# İki kişi: sıradan+sıradan, acemi+hırslı.
-	for ikili: Array in ([] if not suzgec.is_empty() else [[0, 0], [1, 2], [7, 3]]):
+	for ikili: Array in ([] if not suzgec.is_empty() and OS.get_environment("IKILI") != "1" else [[0, 0], [1, 2], [7, 3]]):
 		var zafer := 0
 		var gece := 0.0
 		for t: int in tohumlar:

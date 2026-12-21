@@ -19,6 +19,7 @@ func _init() -> void:
 	_kazi_hareket()
 	_alanlar()
 	_yeni_kurallar()
+	_surum02()
 	_yaratiklar()
 	_yapilar()
 	_dongu()
@@ -254,6 +255,56 @@ func _yapilar() -> void:
 	var d4 := _yeni()
 	d4.yapilar[Vector2i(5, 10)] = {"tur": "fener", "omur": 1, "t": 0.0}
 	dogru(d4._fenerde(Vector2(5.5, 11.5)) and not d4._fenerde(Vector2(15.5, 11.5)), "fener alanı")
+
+
+func _surum02() -> void:
+	# Yarasa: 3. geceden itibaren gelir.
+	var say := func(liste: Array, tur: String) -> int:
+		return liste.filter(func(x: Array) -> bool: return x[1] == tur).size()
+	dogru(say.call(Dunya.dalga_listesi(2, 2, 3), "yarasa") == 0 and say.call(Dunya.dalga_listesi(3, 2, 3), "yarasa") == 1, "yarasa 3. gece gelir")
+	# Yarasa kazığın üstünden uçar.
+	var d := _yeni()
+	var c := Vector2i(Veri.OCAK.x, Veri.YUZEY + 1)
+	d.yapilar[c] = {"tur": "kazik", "omur": Veri.KAZIK_OMUR, "t": 0.0}
+	d.gece = true
+	d._yaratik_cikar("yarasa", 0)
+	d.yaratiklar[0]["p"] = Dunya.merkez(c)
+	d.oyuncular[0]["p"] = Vector2(3.5, 2.5)
+	var olay := _sur(d, 0.2, [{}])
+	dogru(not ("kazik" in olay) and float(d.yaratiklar[0]["can"]) == 2.0, "yarasa kazıktan yara almaz")
+	# Fener yarasayı sürüngenden çok yavaşlatır.
+	var yol := func(tur: String, fener: bool) -> float:
+		var e := _yeni()
+		if fener:
+			e.yapilar[Vector2i(Veri.OCAK.x + 2, Veri.OCAK.y)] = {"tur": "fener", "omur": 1, "t": 0.0}
+		e.gece = true
+		e._yaratik_cikar(tur, 0)
+		var p0 := Dunya.merkez(Vector2i(Veri.OCAK.x, Veri.YUZEY + 1))
+		e.yaratiklar[0]["p"] = p0
+		e.oyuncular[0]["p"] = Vector2(3.5, 2.5)
+		_sur(e, 0.1, [{}])
+		return (e.yaratiklar[0]["p"] as Vector2).distance_to(p0)
+	var oran_y: float = yol.call("yarasa", true) / maxf(0.001, yol.call("yarasa", false))
+	var oran_s: float = yol.call("surungen", true) / maxf(0.001, yol.call("surungen", false))
+	dogru(oran_y < 0.4 and oran_s > 0.4, "fener yarasayı çok yavaşlatır (%.2f / %.2f)" % [oran_y, oran_s])
+	# Duvar öndeki hücreye konur, kemirmesi dolgudan çok uzun.
+	var d2 := _yeni()
+	d2.oyuncular[0]["p"] = Dunya.merkez(Vector2i(Veri.OCAK.x, Veri.YUZEY + 1))
+	d2.oyuncular[0]["yon"] = Vector2.DOWN
+	d2.canta = {"tas": 3, "komur": 0, "demir": 1, "kristal": 0}
+	dogru(d2.yapi_kur(0, "duvar") and d2.harita.al(Veri.OCAK.x, Veri.YUZEY + 2) == Veri.DUVAR, "duvar öndeki hücreye")
+	dogru(float(Veri.KEMIR_SURE[Veri.DUVAR]) > 4.0 * float(Veri.KEMIR_SURE[Veri.DOLGU]), "duvar dolgudan çok daha zor kemirilir")
+	# Ocak zırhı hasarı azaltır.
+	var d3 := _yeni()
+	d3.oyuncular[0]["p"] = d3.ocak_merkez()
+	d3.canta = {"tas": 4, "komur": 2, "demir": 0, "kristal": 0}
+	dogru(d3.yukselt_al(0, "zirh") and int(d3.yukselt["zirh"]) == 1, "ocak zırhı alındı")
+	d3.oyuncular[0]["p"] = Vector2(3.5, 2.5)
+	d3.gece = true
+	d3._yaratik_cikar("surungen", 0)
+	d3.yaratiklar[0]["p"] = d3.ocak_merkez()
+	_sur(d3, 0.05, [{}])
+	dogru(absf(d3.ocak_can - (Veri.OCAK_CAN - 12.0 * (1.0 - Veri.ZIRH_AZALT))) < 0.01, "zırh hasarı azalttı (%.1f)" % d3.ocak_can)
 
 
 func _dongu() -> void:

@@ -85,10 +85,10 @@ func girdi(d: Dunya, i: int, dt: float) -> Dictionary:
 
 ## Ocakta alınmaya değer ve gücü yeten yükseltme.
 func _alinacak(d: Dunya) -> String:
-	for id: String in ["kazma", "silah", "onar"]:
+	for id: String in ["kazma", "silah", "zirh", "onar"]:
 		if id == "onar" and (d.gece or d.ocak_can > (95.0 if harca == "hemen" else 70.0)):
 			continue
-		if harca == "cimri" and id == "silah":
+		if harca == "cimri" and (id == "silah" or id == "zirh"):
 			continue
 		if harca == "cimri" and id == "kazma" and int(d.canta["demir"]) < 10:
 			continue
@@ -145,12 +145,12 @@ func _planla(d: Dunya, c: Vector2i, hedef := -1) -> void:
 	var gorulen := d.harita.gorulen
 	var carpan := 1.0 + 0.45 * int(d.yukselt["kazma"])
 	var tablo := PackedInt32Array()
-	tablo.resize(8)
+	tablo.resize(Veri.DUVAR + 1)
 	tablo[Veri.BOS] = 2
 	for k: int in Veri.KAZI_SURE:
 		tablo[k] = 2 + int(round(float(Veri.KAZI_SURE[k]) / carpan * 10.0))
 	var deger := PackedFloat32Array()
-	deger.resize(8)
+	deger.resize(Veri.DUVAR + 1)
 	deger[Veri.KOMUR] = 1.0 + (1.0 if int(d.canta["komur"]) < 4 else 0.0)
 	deger[Veri.DEMIR] = 2.0 + (1.0 if int(d.canta["demir"]) < 4 else 0.0)
 	deger[Veri.KRISTAL] = 3.5
@@ -299,12 +299,15 @@ func _savun(d: Dunya, i: int, o: Dictionary, g: Dictionary, dt: float, aksam: bo
 	if muhendis and int(d.canta["tas"]) >= 2:
 		var muhur := _muhur_yeri(d)
 		if muhur != Vector2i(-1, -1):
-			return _git_kur(d, o, g, muhur, "dolgu", dt)
+			# Demir varsa kemirgenin de zor deleceği duvar, yoksa dolgu.
+			var duvar := d.gun >= 3 and harca != "cimri" and d.karsilar({"tas": 3, "demir": 2})
+			return _git_kur(d, o, g, muhur, "duvar" if duvar else "dolgu", dt)
 	# Kuyuya tuzak: kazık, fener, kule sırayla.
 	if muhendis and harca != "cimri":
 		var plan := [[Vector2i(Veri.OCAK.x, Veri.YUZEY + 1), "kazik"], [Vector2i(Veri.OCAK.x, Veri.YUZEY), "kazik"],
 			[Vector2i(Veri.OCAK.x - 1, Veri.OCAK.y), "kule"], [Vector2i(Veri.OCAK.x, Veri.YUZEY + 2), "kazik"],
-			[Vector2i(Veri.OCAK.x + 1, Veri.OCAK.y), "kule"], [Vector2i(Veri.OCAK.x, Veri.YUZEY + 1), "fener"]]
+			[Vector2i(Veri.OCAK.x + 1, Veri.OCAK.y), "kule"], [Vector2i(Veri.OCAK.x + 2, Veri.OCAK.y), "fener"],
+			[Vector2i(Veri.OCAK.x - 2, Veri.OCAK.y), "fener"]]
 		for pl: Array in plan:
 			var c: Vector2i = pl[0]
 			var id: String = pl[1]
@@ -314,8 +317,8 @@ func _savun(d: Dunya, i: int, o: Dictionary, g: Dictionary, dt: float, aksam: bo
 					gerek = b["gerek"]
 			if d.yapilar.has(c) or d.harita.kati(c.x, c.y) or not d.karsilar(gerek):
 				continue
-			if id == "fener" and d.yapilar.has(c):
-				continue
+			if id == "fener" and d.gun < 3:
+				continue # fener yarasalar gelince gerekir
 			return _git_kur(d, o, g, c, id, dt)
 	# Nöbet yeri: kuyunun dibi.
 	var nobet := Dunya.merkez(Vector2i(Veri.OCAK.x, Veri.YUZEY))
@@ -388,7 +391,8 @@ func _git_kur(d: Dunya, o: Dictionary, g: Dictionary, c: Vector2i, id: String, d
 	var pc := Dunya.hucre(p)
 	# Dolgu önündeki hücreye, diğerleri bulunduğu hücreye kurulur.
 	var dur := c
-	if id == "dolgu":
+	var tikar := id == "dolgu" or id == "duvar"
+	if tikar:
 		# Hedefe komşu, ocak tarafındaki açık hücrede dur ve yüzünü dön.
 		var en := Dunya.SONSUZ
 		for k: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -410,7 +414,7 @@ func _git_kur(d: Dunya, o: Dictionary, g: Dictionary, c: Vector2i, id: String, d
 	if int(o["secili"]) != sec:
 		g["sec"] = true
 		return g
-	if id == "dolgu":
+	if tikar:
 		var f := Dunya.merkez(c) - p
 		if (o["yon"] as Vector2).dot(f.normalized()) < 0.9:
 			g["hareket"] = f.normalized() * 0.3
