@@ -81,7 +81,6 @@
   - İki kişilik ikililer: 3/3, 3/3, 2/3.
 - **fps (960x540, `--olc` dikey eşitlemeyi kapatır):** 0.2, 3. gece: tek kişi ort. 225, iki kişi ort. 150 (en kötü %1 130 / 97).
 - **Ekran denetimi:** menü, oyun ve son paneli 960x540 ve 640x360'ta, tek ve iki kişide sığıyor. Pencere 460 px'ten alçaksa küçük yazılar büyür, düğme yazısı düğmeye sığdırılır.
-- Ayrıntı ve ilk/son karşılaştırma: DEGERLENDIRME.md.
 
 ## Çevrim içi nasıl eklenir (iki satır)
 
@@ -94,6 +93,6 @@
 - Tuş atama yok.
 - Dokunmatik denetim yok.
 - Tarayıcı dışa aktarımı ana oturumun işi (`export_presets.cfg` ana oturumda).
-- Tarayıcıdaki rakipler yalnız ilk dakikası kadar oynanabildi. Araç tuşu basılı tutamıyor; ayrıntı REKABET.md'de.
+- Tarayıcıdaki rakipler yalnız ilk dakikası kadar oynanabildi. Araç tuşu basılı tutamıyor.
 - Normal zorlukta yapı kurmayan acemi kaybediyor; Kolay bunun için var.
 - Yayın görselleri `yayin-gorsel/` içinde (kapak, ikon, afiş, ekran-1..4).

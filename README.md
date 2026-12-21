@@ -60,7 +60,7 @@ Testler: `godot --headless --path . -s res://testler/calistir.gd`
 - `mantik/`: oyun kuralları (girdiden ve görüntüden bağımsız, testlenebilir)
 - `gorunum/`: sahne çizimi, arayüz, ses, renk paleti
 - `testler/`: mantık testleri ve oyuncu profili benzetimi
-- `DURUM.md`: durum, `DEGERLENDIRME.md`: oyuncu profilleriyle değerlendirme, `REKABET.md`: rakip incelemesi
+- `DURUM.md`: durum
 
 Görseller ve sesler kodla üretilir; hazır görsel ya da ses dosyası yoktur.
 
