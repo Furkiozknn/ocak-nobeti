@@ -23,6 +23,7 @@ var _perde := 0.0
 var _gece_yazi_t := 0.0
 var _gece_yazi := ""
 var _cizim_t := 0.0
+var dokunmatik := false # ekran tuşları açık: orta alttaki yazılar onların arasına sığar
 var kucuk := false # pencere çok küçükse (640x360 gibi) küçük yazılar büyür
 
 
@@ -290,7 +291,7 @@ func _hud(e: Vector2) -> void:
 		_yazi(Vector2(x + 26, 44), str(dunya.canta[k]), 22, Renk.YAZI, -1, HORIZONTAL_ALIGNMENT_LEFT, 4)
 		x += 66
 	# Yükseltme düzeyleri.
-	_yazi(Vector2(cx - 10, 82), "Kazma %d   Kürek %d   Zırh %d" % [int(dunya.yukselt["kazma"]), int(dunya.yukselt["silah"]), int(dunya.yukselt["zirh"])], 17, Renk.SOLUK, 274, HORIZONTAL_ALIGNMENT_RIGHT, 4)
+	_yazi(Vector2(e.x - 516, 82), "Kazma %d   Kürek %d   Zırh %d" % [int(dunya.yukselt["kazma"]), int(dunya.yukselt["silah"]), int(dunya.yukselt["zirh"])], 17, Renk.YAZI, 500, HORIZONTAL_ALIGNMENT_RIGHT, 5)
 	# Bildirimler ve büyük yazı.
 	var y := 130.0
 	for n: Dictionary in _bildirim:
@@ -320,11 +321,16 @@ func _hud(e: Vector2) -> void:
 		if ip != "":
 			var iy := e.y - 104.0
 			var ib := 25 if kucuk else 19
-			var gen := minf(_font.get_string_size(ip, HORIZONTAL_ALIGNMENT_LEFT, -1, ib).x + 40.0, e.x - 40.0)
+			var boy := 19
+			var sinir := e.x - (700.0 if dokunmatik else 40.0)
+			while boy > 12 and _font.get_string_size(ip, HORIZONTAL_ALIGNMENT_LEFT, -1, ib).x + 40.0 > sinir:
+				boy -= 1
+				ib = int(boy * 1.35) if kucuk else boy
+			var gen := minf(_font.get_string_size(ip, HORIZONTAL_ALIGNMENT_LEFT, -1, ib).x + 40.0, sinir)
 			var rr := Rect2(e.x * 0.5 - gen * 0.5, iy - 24 - (6 if kucuk else 0), gen, 40 if kucuk else 34)
 			draw_rect(rr, Color(Renk.PANEL, 0.8))
 			draw_rect(rr, Color(Renk.PANEL_KENAR, 0.7), false, 2.0)
-			_yazi(Vector2(rr.position.x, iy), ip, 19, Renk.YAZI, rr.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+			_yazi(Vector2(rr.position.x, iy), ip, boy, Renk.YAZI, rr.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _ocak_panel(e: Vector2) -> void:
@@ -354,7 +360,7 @@ func _ocak_panel(e: Vector2) -> void:
 func _yapi_cubugu(e: Vector2, i: int) -> void:
 	var o: Dictionary = dunya.oyuncular[i]
 	var n := dunya.acik_yapilar.size()
-	var kg := minf(132.0, (e.x - 32.0) / n - 6.0)
+	var kg := minf(132.0, (e.x - (700.0 if dokunmatik else 32.0)) / n - 6.0)
 	if dunya.oyuncular.size() == 2:
 		kg = minf(kg, (e.x * 0.5 - 32.0) / n - 6.0)
 	var gen := n * (kg + 6.0)

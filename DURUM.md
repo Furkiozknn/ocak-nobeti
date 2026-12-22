@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.6.1 (22.12.2026: barut fıçısı, yeni müzik).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.6.2 (22.12.2026: barut fıçısı, yeni müzik).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -110,3 +110,7 @@
 - Köz: atlatılan gece + yenilen/15 + zaferde 3. `Veri.ODA` 6 alım: kapı 4, yem 5, matkap 7, kiler 3, ateş tuğlası 6, uzun fitil 4. Kayıt `koz`, `oda`.
 - Kapı: oyuncu geçer, yaratık kemirir. Yem: yaratık durup yer. Matkap: baktığın yöne 9 hücreye kadar kazar. Kabarcık 4. geceden sonra gelir.
 - Denge botla: yapı kuran 5 profil ve yayıncı 3/3, acemi ve idareli 0/3 (öncekiyle aynı). `--oda` bütün planları açar.
+
+## v0.6.2 (22.12.2026)
+- Telefonda bütün yapılar dokunarak seçiliyor; telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
+- Dokunmatikte ayrı metin: çeviri tablosunda `DOKUNMA`. Paylaşma düğmesi tıklanarak denendi.

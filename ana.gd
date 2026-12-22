@@ -49,9 +49,11 @@ func _ready() -> void:
 	add_child(ses)
 	dokun = preload("res://gorunum/dokunmatik.gd").new()
 	dokun.duzen = _dokun_duzen
+	dokun.tiklanir = func(p: Vector2) -> bool: return arayuz._dugmeler.any(func(d: Array) -> bool: return (d[0] as Rect2).has_point(p))
 	dokun.durak_yeri = Vector2(0.72, 0.0)
 	add_child(dokun)
 	ortak = preload("res://gorunum/ortak.gd").new()
+	ortak.taban = 1.2
 	ortak.adres = "https://furkiozknn.github.io/ocak-nobeti/"
 	ortak.menude = func() -> bool:
 		ortak.kose.y = 0.0 if mod == "menu" else 1.0 # duraklatmada malzeme sayacını örtmesin
@@ -290,6 +292,7 @@ func _girdiler() -> Array:
 # ---------------------------------------------------------------- döngü
 
 func _process(dt: float) -> void:
+	arayuz.dokunmatik = dokun.aktif
 	dt = minf(dt, 0.05)
 	if mod in ["menu", "oda"]:
 		dunya.adim(dt, [_menu_bot.girdi(dunya, 0, dt)])

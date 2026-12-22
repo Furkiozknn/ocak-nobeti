@@ -166,3 +166,20 @@ const TABLO := [
 	["Kapı kemirildi!", "A gate was gnawed through!"],
 	["Kabarcık patladı, yapılar eridi!", "A blister burst and melted buildings!"],
 ]
+
+## Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
+const DOKUNMA := [
+	["Kazıcı: WASD  Boşluk  Q  E  R", "Çubukla kaz, düğmelerle kur", "Dig with the stick, build with buttons"],
+	["Bekçi: oklar  Enter  Sağ Shift / Ctrl / Alt", "İki kişilik oyun klavye ister", "Two players need a keyboard"],
+	["Kazıcı: W A S D, Boşluk vur, Q seç, E kur, R patlat      Bekçi: oklar, Enter vur, Sağ Shift seç, Sağ Ctrl kur, Sağ Alt patlat", "Solda çubukla yürü ve kaz. Sağda Vur, Seç, Kur ve Patlat düğmeleri var.", "Walk and dig with the stick on the left. Hit, Pick, Build and Blast are on the right."],
+	["Tek kişide iki takım da çalışır. Ocaktayken 1-4 ile yükselt. Esc duraklatır.", "Yapı seçmek için alttaki çubuğa, ocaktayken yükseltmeye dokun. II duraklatır.", "Tap the bar below to pick a building; at the hearth, tap an upgrade. II pauses."],
+	["R: PATLAT (# yaratık)", "PATLAT (# yaratık)", "BLAST (# creatures)"],
+	["Fıçının yanından geçerlerken R ile patlat. Tünel çöker, uzak dur.", "Fıçının yanından geçerlerken Patlat düğmesine bas. Tünel çöker, uzak dur.", "Press Blast as they pass the keg. The tunnel collapses, keep clear."],
+	["Yön tuşuna basılı tutarak kaz. Kömür siyah, demir pas rengi damarlarda.", "Çubuğu bir yöne basılı tutarak kaz. Kömür siyah, demir pas rengi damarlarda.", "Hold the stick in a direction to dig. Coal veins are black, iron veins are rust-colored."],
+	["Bir mağaraya açık yol var! Tünele dolgu koy (Q ile seç, E ile kur).", "Bir mağaraya açık yol var! Tünele dolgu koy (alttan seç, Kur düğmesine bas).", "A cave has an open road! Put fill in the tunnel (pick it below, press Build)."],
+	["Yolun üstüne barut fıçısı koy (Q ile seç, E ile kur). Gece R ile patlatırsın.", "Yolun üstüne barut fıçısı koy (alttan seç, Kur düğmesine bas). Gece Patlat ile patlatırsın.", "Put a powder keg on their path (pick it below, press Build). At night press Blast."],
+	["Kazık kurabilirsin: Q ile seç, E ile bulunduğun tünele kur.", "Kazık kurabilirsin: alttan seç, Kur düğmesiyle bulunduğun tünele kur.", "You can build stakes: pick below, press Build where you stand."],
+	["Ocağa dön: 3 ile ocak zırhı al, gelen hasar azalır.", "Ocağa dön ve Zırh'a dokun, gelen hasar azalır.", "Return to the hearth and tap Armor to cut damage."],
+	["Ocağa dön: 1 ile kazmayı yükselt, daha hızlı kazarsın.", "Ocağa dön ve Kazma'ya dokun, daha hızlı kazarsın.", "Return to the hearth and tap Pickaxe to dig faster."],
+	["Ocağa yaklaşıyorlar! Kuyunun başında dur, Boşluk ile vur.", "Ocağa yaklaşıyorlar! Kuyunun başında dur, Vur düğmesine bas.", "They are near the hearth! Stand by the shaft and press Hit."],
+]
