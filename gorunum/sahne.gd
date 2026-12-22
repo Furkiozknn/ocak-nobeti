@@ -293,6 +293,15 @@ func olay(o: Dictionary) -> void:
 			_toz(p, Renk.KAZIK, 12, 160.0)
 		"kule":
 			_cizgiler.append({"a": p + Vector2(0, -12), "b": (o["hedef"] as Vector2) * H, "omur": 0.12, "renk": Renk.KIVILCIM})
+		"patladi":
+			_toz(p, Renk.ATES, 40, 420.0, false)
+			_toz(p, Renk.TOZ, 34, 260.0)
+			_halkalar.append({"p": p, "omur": 0.5, "ilk": 0.5, "renk": Renk.ATES_UC, "r": Veri.BARUT_R * H})
+			_sarsinti = 13.0
+			if int(o["vurulan"]) > 0:
+				_yazi_ekle(p + Vector2(0, -20), "%d yaratık!" % int(o["vurulan"]), Renk.ATES_UC)
+		"fitil":
+			_toz(p, Renk.ATES_UC, 10, 160.0, false)
 		"oldu":
 			_toz(p, Renk.GOZ, 14, 200.0, false)
 			_toz(p, Renk.YARATIK_KENAR, 10, 140.0)
@@ -344,6 +353,8 @@ func _isiklari_kur() -> void:
 			_isiklar.append([Dunya.merkez(c), Veri.FENER_R + 1.8, 1.0])
 		elif tur == "kule":
 			_isiklar.append([Dunya.merkez(c), 2.2, 0.6])
+		elif tur == "barut":
+			_isiklar.append([Dunya.merkez(c), 1.8, 0.7])
 	var ates := clampf(dunya.ocak_can / Veri.OCAK_CAN, 0.2, 1.0)
 	_isiklar.append([dunya.ocak_merkez(), 3.5 + ates * 2.0, 1.0])
 
@@ -678,6 +689,7 @@ func _ocak_ciz(c: CanvasItem, parlak: bool) -> void:
 
 
 func _yapilar_ciz(c: CanvasItem, parlak: bool) -> void:
+	var hedef := dunya.hedef_fici() if parlak else Vector2i(-1, -1)
 	for h: Vector2i in dunya.yapilar:
 		if not dunya.harita.gordu(h.x, h.y) and h.y > 3:
 			continue
@@ -705,6 +717,20 @@ func _yapilar_ciz(c: CanvasItem, parlak: bool) -> void:
 					c.draw_line(alt, m + Vector2(0, -6), Renk.AHSAP_KOYU, 3.0)
 					c.draw_rect(Rect2(m + Vector2(-6, -12), Vector2(12, 14)), Renk.MUREKKEP)
 					c.draw_rect(Rect2(m + Vector2(-7, -14), Vector2(14, 3)), Renk.MUREKKEP)
+			"barut":
+				if parlak:
+					var yanik: bool = y.has("fitil")
+					c.draw_circle(m + Vector2(6, -14), 5.0 if yanik else 2.0, Renk.ATES_UC if yanik else Renk.ATES)
+					if h == hedef or yanik:
+						# Patlatılmaya hazır: etki alanı yanıp söner.
+						var a := 0.45 + 0.35 * sin(zaman * 14.0)
+						c.draw_circle(m, Veri.BARUT_R * H, Color(Renk.ATES, 0.10))
+						c.draw_arc(m, Veri.BARUT_R * H, 0.0, TAU, 40, Color(Renk.ATES_UC, a), 2.5)
+				else:
+					c.draw_rect(Rect2(alt + Vector2(-10, -22), Vector2(20, 22)), Renk.AHSAP)
+					c.draw_rect(Rect2(alt + Vector2(-12, -18), Vector2(24, 3)), Renk.MUREKKEP)
+					c.draw_rect(Rect2(alt + Vector2(-12, -7), Vector2(24, 3)), Renk.MUREKKEP)
+					c.draw_line(alt + Vector2(0, -22), m + Vector2(6, -14), Renk.SOLUK, 2.0)
 			"kule":
 				var top := alt + Vector2(0, -28)
 				var hazir := float(y["t"]) <= 0.0

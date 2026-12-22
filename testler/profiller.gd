@@ -23,6 +23,7 @@ static func bot_kur(pr: Dictionary, rol: String, tohum: int) -> Bot:
 	b.harca = pr.get("harca", "yedek")
 	b.duz = pr.get("duz", 0.0)
 	b.tembel = pr.get("tembel", 0.0)
+	b.barutcu = OS.get_environment("BARUT") == "1" and b.muhendis # BARUT=1: fıçı kullanan botlar
 	return b
 
 
@@ -68,7 +69,7 @@ static func oyna(profiller: Array, tohum: int, kolay := false) -> Dictionary:
 		bosluk = maxf(bosluk, float(anlar[k]) - float(anlar[k - 1]))
 	var atlatilan := d.gun if d.kazandi else d.gun - 1
 	return {"kazandi": d.kazandi, "gece": atlatilan, "ocak": int(d.ocak_can), "kazilan": d.sayac["kazilan"], "yapi": d.sayac["yapi"],
-		"oldurulen": d.sayac["oldurulen"], "bayilma": d.sayac["bayilma"], "yol_acti": yol_acti, "ilk_cevher": snappedf(float(ilk.get("kazdi_komur", ilk.get("kazdi_demir", -1.0))), 0.1),
+		"oldurulen": d.sayac["oldurulen"], "bayilma": d.sayac["bayilma"], "patlama": d.sayac["patlama"], "yol_acti": yol_acti, "ilk_cevher": snappedf(float(ilk.get("kazdi_komur", ilk.get("kazdi_demir", -1.0))), 0.1),
 		"ilk_yapi": snappedf(_ilk_yapi(ilk), 0.1), "bosluk": int(bosluk), "yukselt": int(d.yukselt["kazma"]) + int(d.yukselt["silah"]), "t": int(d.t)}
 
 

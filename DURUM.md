@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.2 (19.12.2026; 0.1 yayında).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.3 (22.12.2026: barut fıçısı, yeni müzik).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -36,13 +36,14 @@
 | Kazık | 2 taş, 1 demir | Üstünden geçeni yaralar |
 | Fener | 2 kömür | Aydınlatır, yaratık yavaşlar |
 | Kıvılcım kulesi | 3 demir, 2 kömür | Yakındakine ateş eder |
+| Barut fıçısı (0.3) | 3 kömür, 1 taş | R (bekçi: Sağ Alt) ya da düğmeyle patlar; 2,6 hücrede 7 hasar, oyuncuya 2; 1,6 hücredeki tünel toprakla dolar, yakın fıçı zincirleme tutuşur. Yanında yaratık yoksa patlamaz. Mağara içi ve kuyu ağzı çökmez |
 
 ### İki kişi (aynı klavye)
 
-- **Kazıcı:** WASD ile yürür ve kazar, Boşluk vurur, Q seçer, E kurar.
-- **Bekçi:** yön tuşları, Enter vurur, Sağ Shift seçer, Sağ Ctrl kurar. Bekçi daha yavaş kazar.
+- **Kazıcı:** WASD ile yürür ve kazar, Boşluk vurur, Q seçer, E kurar, R fıçı patlatır.
+- **Bekçi:** yön tuşları, Enter vurur, Sağ Shift seçer, Sağ Ctrl kurar, Sağ Alt fıçı patlatır. Bekçi daha yavaş kazar.
 - Çanta ortaktır. Ocak yükseltmesi 1-4 tuşlarıyla ya da panele tıklayarak alınır: kazma, kürek, ocak zırhı (0.2; düzey başına ocağa gelen hasar %15 azalır), onarım.
-- **Müzik** (0.2): kodla üretilmiş iki kısık döngü (gündüz la minör pentatonik, gece re minör nabız). Menüdeki ses düğmesi Açık / Müziksiz / Kapalı arasında döner.
+- **Müzik** (0.3): gündüz ve gece için birer döngü, Abstraction, CC0 (`muzik/KAYNAK.txt`); kodla üretilen müziğin yerini aldı. Menüdeki ses düğmesi Açık / Müziksiz / Kapalı arasında döner.
 
 **Tek kişi:** iki takımın tuşları da çalışır. Gece daha az yaratık gelir (×0,7).
 
@@ -59,10 +60,10 @@
   - `bot.gd`: kazıcı, bekçi ve tek kişilik bot; profil ayarları.
 - `gorunum/`:
   - `sahne.gd`: katmanlı çizim. Karo parçaları önbellekli, ışık 40x46 dokuda çarpma karışımıyla, parlayanlar üstte.
-  - `arayuz.gd`, `ses.gd` (kodla üretilmiş sesler), `renk.gd`.
+  - `arayuz.gd`, `ses.gd` (kodla üretilmiş efektler, müzik), `renk.gd`.
 - `ana.gd`:
   - Girdi, olay → ses ve görüntü, kayıt (`user://ocak_nobeti_kayit.json`).
-  - Otomasyon bayrakları: `--ekran`, `--mod`, `--sn`, `--kisi`, `--tohum`, `--temiz`, `--zoom`, `--olc`, `--boyut`, `--gizle`, `--tikla`, `--ikon`, `--ocak_kamera`.
+  - Otomasyon bayrakları: `--ekran`, `--mod`, `--sn`, `--kisi`, `--tohum`, `--temiz`, `--zoom`, `--olc`, `--boyut`, `--gizle`, `--tikla`, `--ikon`, `--ocak_kamera`, `--elle` (bot `--sn` saniyeye kadar oynar, sonrası klavyeyle).
 - `testler/`: `calistir.gd` (mantık + iki tam bot oyunu), `sim.gd` (tek oyun), `profiller.gd` (8 profil).
 
 ## Çalıştırma
@@ -73,12 +74,13 @@
 
 ## Ölçümler ve testler (19.12.2026)
 
-- **Mantık testleri:** 100/100. İçinde tek ve iki kişilik birer tam bot oyunu var.
-- **Tıklama testi:** 18/18, hem 1280x720 hem 640x360.
+- **Mantık testleri:** 113/113 (22.12; `HIZLI=1` bot oyunlarını atlar). İçinde tek ve iki kişilik birer tam bot oyunu var.
+- **Tıklama testi:** 19/19 (22.12, 1280x720); 0.2'de 18/18, hem 1280x720 hem 640x360.
 - **Profiller (0.2, Normal, tek kişi, 3 harita):**
   - Yapı kuran 5 profil 3/3; acemi 0/3, idareli 0/3, yayıncı 3/3.
   - Kolayda acemi, idareli ve yayıncı 3/3.
   - İki kişilik ikililer: 3/3, 3/3, 2/3.
+- **Fıçı dengesi (0.3, `BARUT=1`):** sıradan 3/3, idareli 0/3 (ort. 3,3 gece; fıçısız 3,7). Fıçı kolay zafer getirmiyor, botlar az kullanıyor.
 - **fps (960x540, `--olc` dikey eşitlemeyi kapatır):** 0.2, 3. gece: tek kişi ort. 225, iki kişi ort. 150 (en kötü %1 130 / 97).
 - **Ekran denetimi:** menü, oyun ve son paneli 960x540 ve 640x360'ta, tek ve iki kişide sığıyor. Pencere 460 px'ten alçaksa küçük yazılar büyür, düğme yazısı düğmeye sığdırılır.
 
@@ -89,7 +91,7 @@
 
 ## Bilinen eksikler
 
-- Müzik bu oturumda dinlenmedi: üretim süresi ve seviyesi ölçüldü (tepe 0,37, kırpılma yok), kulakla denenmedi.
+- Müzik ve efektler kulakla dinlenmedi; yalnız tarayıcıda çaldığı ölçüldü.
 - Tuş atama yok.
 - Dokunmatik denetim yok.
 - Tarayıcı dışa aktarımı ana oturumun işi (`export_presets.cfg` ana oturumda).

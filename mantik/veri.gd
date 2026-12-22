@@ -38,6 +38,7 @@ const YAPILAR := [
 	{"id": "kazik", "ad": "Kazık", "gerek": {"tas": 2, "demir": 1}, "not": "Üstünden geçen yaralanır"},
 	{"id": "fener", "ad": "Fener", "gerek": {"komur": 2}, "not": "Aydınlatır, yaratık yavaşlar"},
 	{"id": "kule", "ad": "Kıvılcım kulesi", "gerek": {"demir": 3, "komur": 2}, "not": "Yakındakine ateş eder"},
+	{"id": "barut", "ad": "Barut fıçısı", "gerek": {"komur": 3, "tas": 1}, "not": "Yaratık yanındayken patlat: tünel çöker"},
 ]
 const KAZIK_HASAR := 1.0
 const KAZIK_ARA := 0.5
@@ -46,6 +47,11 @@ const FENER_R := 3.5
 const FENER_YAVAS := 0.5
 const KULE_MENZIL := 4.5
 const KULE_ARA := 0.9
+# Barut fıçısı: uzaktan patlatılır, yakındaki yaratıkları yaralar ve tüneli çökertir (açık yol kapanır).
+const BARUT_R := 2.6 # hasar yarıçapı (hücre)
+const BARUT_COKME := 1.6 # bu yarıçaptaki tünel hücreleri toprakla dolar
+const BARUT_HASAR := 7.0
+const BARUT_FITIL := 0.45
 
 # Yükseltmeler (ocakta)
 const YUKSELTMELER := [

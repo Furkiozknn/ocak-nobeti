@@ -1,7 +1,7 @@
 extends Node
 ## Kodla üretilen sesler (iş parçacığı yok): kısa efektler bir kez örneklenir, havuzdan çalınır.
 ## Gece boyunca alçak bir uğultu, yaratık ocağa yaklaştıkça yükselen kalp atışı.
-## Müzik: gündüz ve gece için iki kısık döngü; kare başına birkaç milisaniyelik dilimlerle üretilir (takılma olmasın).
+## Müzik: gündüz ve gece parçası, Abstraction (CC0), bkz. muzik/KAYNAK.txt.
 
 const ORAN := 22050
 var acik := true
@@ -11,13 +11,10 @@ var _sira := 0
 var _ugultu: AudioStreamPlayer
 var _kalp_t := 0.0
 var muzik_acik := true
-const MUZIK_ORAN := 11025
-const MUZIK_DB := {"gun": -17.0, "gece": -15.0}
+const MUZIK := {"gun": preload("res://muzik/gunduz.ogg"), "gece": preload("res://muzik/gece.ogg")}
+const MUZIK_DB := {"gun": -15.0, "gece": -14.0}
 var _muzik: Dictionary = {} # "gun" / "gece" -> AudioStreamPlayer
-var _isler: Array = [] # üretimi süren parçalar
 var _muzik_hedef := "gun"
-var _tampon := PackedFloat32Array() # üretilen parçanın örnekleri (iş başına bir kez ayrılır, kopyalanmaz)
-var _veri := PackedByteArray()
 
 
 func _ready() -> void:
@@ -51,6 +48,8 @@ func _ready() -> void:
 	_sesler["bayildi"] = _uret(0.6, func(t: float) -> float: return sin(t * TAU * (500.0 - t * 600.0)) * 0.3 * _zarf(t, 0.6))
 	_sesler["kazik"] = _uret(0.1, func(t: float) -> float: return (_kare(t, 700.0) * 0.12 + _gurultu() * 0.2) * exp(-t * 30.0))
 	_sesler["kule"] = _uret(0.16, func(t: float) -> float: return (_gurultu() * 0.3 + sin(t * TAU * (2400.0 - t * 9000.0)) * 0.25) * exp(-t * 18.0))
+	_sesler["fitil"] = _uret(0.45, func(t: float) -> float: return _gurultu() * 0.22 * (0.6 + 0.4 * sin(t * 160.0)))
+	_sesler["patladi"] = _uret(0.9, func(t: float) -> float: return (sin(t * TAU * (70.0 - t * 40.0)) * 0.8 + _gurultu() * 0.6 * exp(-t * 6.0)) * exp(-t * 4.0))
 	_sesler["oldu"] = _uret(0.3, func(t: float) -> float: return (sin(t * TAU * (300.0 - t * 700.0)) * 0.35 + _gurultu() * 0.2) * exp(-t * 9.0))
 	_sesler["yol"] = _uret(0.9, func(t: float) -> float: return (sin(t * TAU * 233.0) * 0.25 + sin(t * TAU * 247.0) * 0.25) * _zarf(t, 0.9))
 	_sesler["yukseldi"] = _uret(0.5, func(t: float) -> float:
@@ -86,134 +85,17 @@ func _ready() -> void:
 	_ugultu.stream = akis
 	_ugultu.volume_db = -60.0
 	add_child(_ugultu)
-	_isler = [_parca_is("gun"), _parca_is("gece")]
+	for ad: String in MUZIK:
+		var ogg: AudioStreamOggVorbis = MUZIK[ad]
+		ogg.loop = true
+		var p := AudioStreamPlayer.new()
+		p.stream = ogg
+		p.volume_db = -60.0
+		add_child(p)
+		_muzik[ad] = p
 
 
 # ---------------------------------------------------------------- müzik
-
-## Parçanın notaları: [başlangıç sn, süre sn, tür, frekans, genlik]. Döngü sonunda kuyruklar başa sarılır.
-func _parca_is(ad: String) -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7 if ad == "gun" else 13
-	var notalar: Array = []
-	var vurus: float
-	if ad == "gun":
-		# La minör pentatonik; yavaş akorlar ve seyrek, maden çanını andıran tınılar.
-		vurus = 60.0 / 76.0
-		var akor := [[110.0, 164.8, 261.6], [87.3, 130.8, 220.0], [130.8, 196.0, 329.6], [98.0, 146.8, 246.9]]
-		var ezgi := [440.0, 523.3, 587.3, 659.3, 784.0, 880.0]
-		for o in 4:
-			for f: float in akor[o]:
-				notalar.append([o * 4 * vurus, 4.6 * vurus, "ped", f, 0.07])
-			notalar.append([o * 4 * vurus, 0.9, "bas", (akor[o][0] as float), 0.18])
-			notalar.append([(o * 4 + 2) * vurus, 0.9, "bas", (akor[o][0] as float), 0.12])
-		var son := 2
-		for k in 32:
-			if rng.randf() < (0.5 if k % 2 == 0 else 0.22):
-				son = clampi(son + rng.randi_range(-2, 2), 0, ezgi.size() - 1)
-				notalar.append([k * 0.5 * vurus, 1.8, "can", ezgi[son], 0.11])
-	else:
-		# Re minör; vuruşta alçak nabız, gergin bir dolgu ve uyumsuz yüksek çanlar.
-		vurus = 60.0 / 92.0
-		for k in 16:
-			var f := 73.4 if k < 14 else (77.8 if k == 14 else 69.3)
-			notalar.append([k * vurus, 0.5, "bas", f, 0.26 if k % 4 == 0 else 0.17])
-			notalar.append([(k + 0.5) * vurus, 0.06, "tik", 0.0, 0.05])
-		for o in 2:
-			notalar.append([o * 8 * vurus, 8.6 * vurus, "ped", 146.8, 0.07])
-			notalar.append([o * 8 * vurus, 8.6 * vurus, "ped", 220.0 if o == 0 else 207.7, 0.05])
-		var yuksek := [587.3, 622.3, 698.5, 880.0, 554.4]
-		for k in 8:
-			if rng.randf() < 0.45:
-				notalar.append([(k * 2 + rng.randi_range(0, 1) * 0.5) * vurus, 2.2, "can", yuksek[rng.randi() % yuksek.size()], 0.07])
-	var n := int(16 * vurus * MUZIK_ORAN)
-	return {"ad": ad, "n": n, "notalar": notalar, "ni": 0, "si": 0, "faz": "basla", "ci": 0}
-
-
-func _process(_dt: float) -> void:
-	if _isler.is_empty():
-		return
-	var bitis := Time.get_ticks_usec() + 2500 # kare başına en çok 2,5 ms
-	while not _isler.is_empty() and Time.get_ticks_usec() < bitis:
-		var is_: Dictionary = _isler[0]
-		if _is_ilerle(is_, 1024):
-			_isler.pop_front()
-			_parca_bitti(is_)
-
-
-## Bir dilim üretir; parça bittiyse true.
-func _is_ilerle(is_: Dictionary, adim: int) -> bool:
-	var n: int = is_["n"]
-	if is_["faz"] == "basla":
-		_tampon = PackedFloat32Array()
-		_tampon.resize(n)
-		is_["faz"] = "nota"
-		return false
-	if is_["faz"] == "nota":
-		var notalar: Array = is_["notalar"]
-		if int(is_["ni"]) >= notalar.size():
-			is_["faz"] = "cevir"
-			_veri = PackedByteArray()
-			_veri.resize(n * 2)
-			return false
-		var nt: Array = notalar[is_["ni"]]
-		var bas := int(float(nt[0]) * MUZIK_ORAN)
-		var uzun := int(float(nt[1]) * MUZIK_ORAN)
-		var tur: String = nt[2]
-		var f: float = nt[3]
-		var g: float = nt[4]
-		var s0: int = is_["si"]
-		var s1 := mini(uzun, s0 + adim)
-		var sure: float = nt[1]
-		for s in range(s0, s1):
-			var t := float(s) / MUZIK_ORAN
-			var v := 0.0
-			match tur:
-				"ped":
-					var zarf := minf(t / 0.6, 1.0) * clampf((sure - t) / 0.9, 0.0, 1.0)
-					v = (sin(TAU * f * t) * 0.7 + sin(TAU * f * 2.0 * t) * 0.15 + sin(TAU * f * 1.003 * t) * 0.3) * zarf
-				"can":
-					v = (sin(TAU * f * t) + sin(TAU * f * 2.76 * t) * 0.35 * exp(-t * 6.0)) * exp(-t * 3.2) * minf(t / 0.004, 1.0)
-				"bas":
-					var ff := f * (1.0 + 0.6 * exp(-t * 40.0))
-					v = sin(TAU * ff * t) * exp(-t * 6.0) * minf(t / 0.004, 1.0)
-				"tik":
-					v = randf_range(-1.0, 1.0) * exp(-t * 70.0)
-			var j := (bas + s) % n
-			_tampon[j] += v * g
-		if s1 >= uzun:
-			is_["ni"] = int(is_["ni"]) + 1
-			is_["si"] = 0
-		else:
-			is_["si"] = s1
-		return false
-	# Çevirme: 16 bit örneğe.
-	var c0: int = is_["ci"]
-	var c1 := mini(n, c0 + adim * 4)
-	for i in range(c0, c1):
-		_veri.encode_s16(i * 2, int(clampf(_tampon[i], -1.0, 1.0) * 30000.0))
-	is_["ci"] = c1
-	if c1 >= n:
-		is_["veri"] = _veri
-		_veri = PackedByteArray()
-		_tampon = PackedFloat32Array()
-		return true
-	return false
-
-
-func _parca_bitti(is_: Dictionary) -> void:
-	var akis := AudioStreamWAV.new()
-	akis.format = AudioStreamWAV.FORMAT_16_BITS
-	akis.mix_rate = MUZIK_ORAN
-	akis.data = is_["veri"]
-	akis.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	akis.loop_end = int(is_["n"])
-	var p := AudioStreamPlayer.new()
-	p.stream = akis
-	p.volume_db = -60.0
-	add_child(p)
-	_muzik[is_["ad"]] = p
-
 
 ## Her kare: hangi parça çalsın (gündüz/gece), yumuşak geçiş.
 func muzik(gece: bool, dt: float) -> void:
@@ -228,10 +110,6 @@ func muzik(gece: bool, dt: float) -> void:
 			p.play()
 		elif not cal and p.playing and p.volume_db < -50.0:
 			p.stop()
-
-
-func muzik_hazir() -> bool:
-	return _isler.is_empty()
 
 
 func _kare(t: float, f: float) -> float:

@@ -10,6 +10,7 @@ var muhendis := true # tünel mühürler, tuzak kurar
 var kesif := 0.0 # görülmemiş karanlığa merak (0-1)
 var harca := "yedek" # "yedek": tuzak için ayırır, "hemen": eline geçeni harcar, "cimri": yalnız gerekeni
 var duz := 0.0 # kuyunun altına düz inme isteği (yayıncı gösterisi)
+var barutcu := false # akşam yola fıçı koyar, gece yaratık toplanınca patlatır
 var tembel := 0.0 # saniye başına oyalanma olasılığı
 var _oyalan_t := 0.0
 var _karar_t := 0.0 # vuruş kararı aralığı
@@ -36,9 +37,15 @@ func _init(r: String = "hepsi", c: float = 0.8, b: float = 0.9, t: int = 1) -> v
 
 func girdi(d: Dunya, i: int, dt: float) -> Dictionary:
 	var o: Dictionary = d.oyuncular[i]
-	var g := {"hareket": Vector2.ZERO, "vur": false, "sec": false, "kur": false, "yukselt": ""}
+	var g := {"hareket": Vector2.ZERO, "vur": false, "sec": false, "kur": false, "patlat": false, "yukselt": ""}
 	if o["baygin_t"] > 0.0:
 		return g
+	if barutcu and d.gece:
+		var fc := d.hedef_fici()
+		# Kuyudan uzaktayken, en az iki yaratık ya da tek dev yanaşınca ateşle.
+		if fc.x >= 0 and (o["p"] as Vector2).distance_to(Dunya.merkez(fc)) > Veri.BARUT_R \
+				and (d.ficida(fc) >= 2 or d.yaratiklar.size() <= 2):
+			g["patlat"] = true
 	var p: Vector2 = o["p"]
 	_plan_t -= dt
 	if _oyalan_t > 0.0:
@@ -302,6 +309,11 @@ func _savun(d: Dunya, i: int, o: Dictionary, g: Dictionary, dt: float, aksam: bo
 			# Demir varsa kemirgenin de zor deleceği duvar, yoksa dolgu.
 			var duvar := d.gun >= 3 and harca != "cimri" and d.karsilar({"tas": 3, "demir": 2})
 			return _git_kur(d, o, g, muhur, "duvar" if duvar else "dolgu", dt)
+	# Fıçı: yolun ocağa 7-10 hücre kala geçtiği yere.
+	if barutcu and not d.gece and d.karsilar({"komur": 3, "tas": 1}):
+		var yer := _fici_yeri(d)
+		if yer.x >= 0:
+			return _git_kur(d, o, g, yer, "barut", dt)
 	# Kuyuya tuzak: kazık, fener, kule sırayla.
 	if muhendis and harca != "cimri":
 		var plan := [[Vector2i(Veri.OCAK.x, Veri.YUZEY + 1), "kazik"], [Vector2i(Veri.OCAK.x, Veri.YUZEY), "kazik"],
@@ -330,6 +342,33 @@ func _savun(d: Dunya, i: int, o: Dictionary, g: Dictionary, dt: float, aksam: bo
 			return _ocaga_git(d, o, g, dt)
 		return _yolu_izle(d, o, g, dt)
 	return g
+
+
+## Kemirgenlerin ocağa yaklaşırken geçeceği açık hücre (fıçı için); uygun yer yoksa ya da iki fıçı varsa (-1, -1).
+func _fici_yeri(d: Dunya) -> Vector2i:
+	var say := 0
+	for c: Vector2i in d.yapilar:
+		if d.yapilar[c]["tur"] == "barut":
+			say += 1
+	if say >= 2:
+		return Vector2i(-1, -1)
+	for m: Vector2i in d.harita.yuvalar:
+		var c := m
+		for adim in 200:
+			var en := d.kemir_alan[Harita._i(c.x, c.y)]
+			var sonraki := c
+			for k: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n := c + k
+				if Harita.icinde(n.x, n.y) and d.kemir_alan[Harita._i(n.x, n.y)] < en:
+					en = d.kemir_alan[Harita._i(n.x, n.y)]
+					sonraki = n
+			if sonraki == c:
+				break
+			c = sonraki
+			var uz := d.acik_alan[Harita._i(c.x, c.y)]
+			if uz >= 5.0 and uz <= 10.0 and not d.yapilar.has(c):
+				return c
+	return Vector2i(-1, -1)
 
 
 ## Bir mağaradan ocağa açık yol varsa, mağaradan çıkan ilk tünel hücresi.

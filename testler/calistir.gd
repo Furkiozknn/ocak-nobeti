@@ -20,10 +20,12 @@ func _init() -> void:
 	_alanlar()
 	_yeni_kurallar()
 	_surum02()
+	_barut()
 	_yaratiklar()
 	_yapilar()
 	_dongu()
-	_botlar()
+	if OS.get_environment("HIZLI") != "1": # HIZLI=1: bot oyunları atlanır
+		_botlar()
 	print("SONUÇ: %d doğrulama geçti, %d kaldı (%d ms)" % [gecen, kalan, Time.get_ticks_msec() - t0])
 	quit(1 if kalan > 0 else 0)
 
@@ -305,6 +307,57 @@ func _surum02() -> void:
 	d3.yaratiklar[0]["p"] = d3.ocak_merkez()
 	_sur(d3, 0.05, [{}])
 	dogru(absf(d3.ocak_can - (Veri.OCAK_CAN - 12.0 * (1.0 - Veri.ZIRH_AZALT))) < 0.01, "zırh hasarı azalttı (%.1f)" % d3.ocak_can)
+
+
+func _barut() -> void:
+	# Uzun bir tünelde fıçı: yaratık yanındayken patlar, tünel çöker, açık yol kapanır.
+	var d := _yeni()
+	var x := Veri.OCAK.x
+	_tunel(d, Vector2i(x, Veri.YUZEY), Vector2i(x, Veri.YUZEY + 14))
+	d._alanlari_hesapla()
+	var c := Vector2i(x, Veri.YUZEY + 7)
+	var o: Dictionary = d.oyuncular[0]
+	o["p"] = Dunya.merkez(c)
+	d.canta = {"tas": 1, "komur": 3, "demir": 0, "kristal": 0}
+	dogru(d.yapi_kur(0, "barut") and d.yapilar[c]["tur"] == "barut" and int(d.canta["komur"]) == 0, "barut fıçısı kuruldu")
+	o["p"] = d.ocak_merkez()
+	d.gece = true
+	dogru(not d.patlat(0), "yanında yaratık yokken patlamaz")
+	var alt := Vector2i(x, Veri.YUZEY + 13)
+	dogru(d._alan(d.acik_alan, alt) < Dunya.SONSUZ, "patlamadan önce açık yol var")
+	for k in 3:
+		d._yaratik_cikar("surungen", 0)
+		d.yaratiklar[k]["p"] = Dunya.merkez(Vector2i(x, Veri.YUZEY + 6 + k))
+	d._yaratik_cikar("dev", 0)
+	d.yaratiklar[3]["p"] = Dunya.merkez(Vector2i(3, 40))
+	dogru(d.hedef_fici() == c and d.ficida(c) == 3, "hedef fıçı ve yaratık sayısı")
+	_sur(d, 0.04, [{"patlat": true}])
+	dogru(d.yapilar.has(c), "fitil yanarken fıçı durur")
+	var olay := _sur(d, 0.8, [{}])
+	dogru("patladi" in olay and not d.yapilar.has(c), "fıçı patladı")
+	dogru(d.yaratiklar.size() == 1 and d.sayac["oldurulen"] == 3, "yakındakiler öldü, uzaktaki dev sağ (%d)" % d.yaratiklar.size())
+	dogru(d.harita.al(c.x, c.y) == Veri.TOPRAK and d._alan(d.acik_alan, alt) >= Dunya.SONSUZ, "tünel çöktü, açık yol kapandı")
+	dogru(int(o["can"]) == Veri.CAN, "uzaktaki oyuncu yaralanmaz")
+	# Zincirleme ve yakındaki oyuncu.
+	var d2 := _yeni()
+	_tunel(d2, Vector2i(x, Veri.YUZEY), Vector2i(x, Veri.YUZEY + 14))
+	for y: int in [6, 8, 13]:
+		d2.yapilar[Vector2i(x, Veri.YUZEY + y)] = {"tur": "barut", "omur": 1, "t": 0.0}
+	d2.oyuncular[0]["p"] = Dunya.merkez(Vector2i(x, Veri.YUZEY + 5))
+	d2.gece = true
+	d2._yaratik_cikar("kemirgen", 0)
+	d2.yaratiklar[0]["p"] = Dunya.merkez(Vector2i(x, Veri.YUZEY + 9))
+	d2.patlat(0)
+	_sur(d2, 1.0, [{}])
+	dogru(d2.sayac["patlama"] == 2 and d2.yapilar.size() == 1, "yakın fıçı zincirleme patlar, uzaktaki kalır (%d)" % d2.sayac["patlama"])
+	dogru(int(d2.oyuncular[0]["can"]) < Veri.CAN, "yakındaki oyuncu yaralanır")
+	dogru(not d2._carpar(d2.oyuncular[0]["p"]), "oyuncu göçüğe gömülmez")
+	# Mağaranın içi çökmez.
+	var d3 := _yeni()
+	var yv: Vector2i = d3.harita.yuvalar[0]
+	d3.yapilar[yv] = {"tur": "barut", "omur": 1, "t": 0.0, "fitil": 0.01}
+	_sur(d3, 0.1, [{}])
+	dogru(d3.sayac["patlama"] == 1 and d3.harita.al(yv.x, yv.y) == Veri.BOS, "mağara çökmez")
 
 
 func _dongu() -> void:

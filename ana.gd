@@ -1,10 +1,11 @@
 extends Node2D
 ## Oyun döngüsü: tuşları oyuncu girdisine çevirir, Dunya'yı adımlar, olayları görünüme ve sese aktarır.
-## Durum (Dunya) girdiden ayrıdır: her oyuncu için {"hareket","vur","sec","kur","yukselt"} sözlüğü verilir.
+## Durum (Dunya) girdiden ayrıdır: her oyuncu için {"hareket","vur","sec","kur","patlat","yukselt"} sözlüğü verilir.
 
 const KAYIT := "user://ocak_nobeti_kayit.json"
 const SAG_SHIFT := 9001
 const SAG_CTRL := 9002
+const SAG_ALT := 9003
 
 var dunya: Dunya
 var sahne: Node2D
@@ -120,6 +121,9 @@ func _istek(eylem: String, veri: Variant) -> void:
 			oyun_ac(oyuncu_sayisi)
 		"menu":
 			_menuye_don()
+		"patlat":
+			if mod == "oyun":
+				_tek_atim[0]["patlat"] = true
 		"yukselt":
 			if mod == "oyun":
 				for i in dunya.oyuncular.size():
@@ -136,6 +140,8 @@ func _tus_kodu(e: InputEventKey) -> int:
 		return SAG_SHIFT
 	if k == KEY_CTRL and e.location == KEY_LOCATION_RIGHT:
 		return SAG_CTRL
+	if k == KEY_ALT and e.location == KEY_LOCATION_RIGHT:
+		return SAG_ALT
 	return k
 
 
@@ -158,13 +164,13 @@ func _notification(what: int) -> void:
 			arayuz.mod = "duraklat"
 
 
-## Oyuncu i'nin tuş takımı: [sol, sağ, yukarı, aşağı, vur, seç, kur].
+## Oyuncu i'nin tuş takımı: [sol, sağ, yukarı, aşağı, vur, seç, kur, patlat].
 func _takim(i: int) -> Array:
-	var p1 := [[KEY_A], [KEY_D], [KEY_W], [KEY_S], [KEY_SPACE, KEY_F], [KEY_Q], [KEY_E]]
-	var p2 := [[KEY_LEFT], [KEY_RIGHT], [KEY_UP], [KEY_DOWN], [KEY_ENTER, KEY_KP_ENTER], [SAG_SHIFT, KEY_KP_1], [SAG_CTRL, KEY_KP_2]]
+	var p1 := [[KEY_A], [KEY_D], [KEY_W], [KEY_S], [KEY_SPACE, KEY_F], [KEY_Q], [KEY_E], [KEY_R]]
+	var p2 := [[KEY_LEFT], [KEY_RIGHT], [KEY_UP], [KEY_DOWN], [KEY_ENTER, KEY_KP_ENTER], [SAG_SHIFT, KEY_KP_1], [SAG_CTRL, KEY_KP_2], [SAG_ALT, KEY_KP_3]]
 	if oyuncu_sayisi == 1:
 		var t: Array = []
-		for k in 7:
+		for k in 8:
 			t.append((p1[k] as Array) + (p2[k] as Array))
 		return t
 	return p1 if i == 0 else p2
@@ -186,6 +192,8 @@ func _tus_eylemi(k: int) -> void:
 					_tek_atim[i]["sec"] = true
 				if k in t[6]:
 					_tek_atim[i]["kur"] = true
+				if k in t[7]:
+					_tek_atim[i]["patlat"] = true
 			var yk := {KEY_1: "kazma", KEY_2: "silah", KEY_3: "zirh", KEY_4: "onar", KEY_KP_7: "kazma", KEY_KP_8: "silah", KEY_KP_9: "zirh", KEY_KP_4: "onar"}
 			if yk.has(k):
 				_istek("yukselt", yk[k])
@@ -212,6 +220,7 @@ func _girdiler() -> Array:
 		var t := _takim(i)
 		var h := Vector2(float(_basili(t[1])) - float(_basili(t[0])), float(_basili(t[3])) - float(_basili(t[2])))
 		var g := {"hareket": h, "vur": _basili(t[4]), "sec": _tek_atim[i].get("sec", false), "kur": _tek_atim[i].get("kur", false),
+			"patlat": _tek_atim[i].get("patlat", false),
 			"yukselt": _tek_atim[i].get("yukselt", "")}
 		sonuc.append(g)
 	_tek_atim = [{}, {}]
@@ -284,6 +293,18 @@ func _olaylari_isle() -> void:
 				ses.cal("yetmez")
 				var id: String = o["id"]
 				arayuz.bildir("Dolgu ve duvar önündeki boş tünele konur." if id in ["dolgu", "duvar"] else "Buraya kurulmaz: boş bir tünelde dur.", Renk.KOTU, 2.0)
+			"fici_yok":
+				ses.cal("yetmez")
+				arayuz.bildir("Barut fıçısı yok: gündüz yolun üstüne kur.", Renk.SOLUK, 1.8)
+			"fici_bos":
+				ses.cal("yetmez")
+				arayuz.bildir("Fıçının yanında yaratık yok, bekle.", Renk.SOLUK, 1.5)
+			"fitil":
+				ses.cal("fitil")
+			"patladi":
+				ses.cal("patladi")
+				if int(o["vurulan"]) >= 3:
+					arayuz.bildir("Toplu gömüldüler: %d yaratık!" % int(o["vurulan"]), Renk.ISIK, 2.2)
 			"gece_onarilmaz":
 				arayuz.bildir("Ocak gece onarılmaz; sabahı bekle.", Renk.KOTU, 1.8)
 			"ocaga_gel":
@@ -393,6 +414,7 @@ func _otomatik_baslat() -> void:
 			g.append(_oto_botlar[i].girdi(dunya, i, dt))
 		dunya.adim(dt, g)
 	dunya.olaylar = []
+	_oto = not _args.has("elle") # --elle: bot buraya kadar oynar, sonrası klavyeyle
 	arayuz._gece_yazi_t = 0.0
 	arayuz._perde = 0.0
 	sahne.ani_kamera()
@@ -535,7 +557,17 @@ func _tikla_testi() -> void:
 	var c0 := dunya.yapilar.size()
 	await _tus(KEY_E, 0.05)
 	sonuc.append(["E kazık kurdu", dunya.yapilar.size() == c0 + 1])
+	# Fıçı: R ile patlar.
+	var fc := Vector2i(Veri.OCAK.x, Veri.YUZEY + 3)
+	dunya.harita.koy(fc.x, fc.y, Veri.BOS)
+	dunya.yapilar[fc] = {"tur": "barut", "omur": 1, "t": 0.0}
 	dunya.oyuncular[0]["p"] = dunya.ocak_merkez()
+	dunya._yaratik_cikar("dev", 0)
+	dunya.yaratiklar[0]["p"] = Dunya.merkez(fc)
+	await _tus(KEY_R, 0.05)
+	await _bekle(0.8)
+	sonuc.append(["R fıçıyı patlattı", dunya.sayac["patlama"] == 1])
+	dunya.yaratiklar.clear()
 	await _bekle(0.2)
 	await _tus(KEY_1, 0.05)
 	sonuc.append(["ocakta 1 kazmayı yükseltti", int(dunya.yukselt["kazma"]) == 1])
@@ -575,7 +607,10 @@ func _tikla_testi() -> void:
 	get_viewport().push_input(e2, true)
 	# Oyun sonu.
 	dunya.ocak_can = 0.0
-	await _bekle(2.0)
+	for k in 40: # yavaş bilgisayarda oyun saati gerçek saatten geri kalır
+		if mod == "son":
+			break
+		await _bekle(0.25)
 	sonuc.append(["ocak sönünce oyun sonu paneli", mod == "son" and not dunya.kazandi])
 	await _bekle(0.5)
 	await _tikla(await _dugme_bul("tekrar", null))

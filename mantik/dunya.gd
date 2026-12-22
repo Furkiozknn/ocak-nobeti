@@ -1,7 +1,7 @@
 class_name Dunya
 extends RefCounted
 ## Oyun durumu ve kuralları. Girdiden ayrıdır: adim(dt, girdiler) her oyuncu için
-## {"hareket": Vector2, "vur": bool, "sec": bool, "kur": bool, "yukselt": String} alır.
+## {"hareket": Vector2, "vur": bool, "sec": bool, "kur": bool, "patlat": bool, "yukselt": String} alır.
 ## Temel kural: kazdığın tüneller gece yaratıkların yoludur.
 
 var harita := Harita.new()
@@ -28,7 +28,7 @@ var _gor_t := 0.0
 var kolay := false # kolay: daha az yaratık, ocağa daha az hasar
 var bagli: Array = [] # her yuva için: ocağa açık tünel var mı
 var alan_surum := 0 # yol alanları her yeniden hesaplandığında artar
-var sayac := {"kazilan": 0, "oldurulen": 0, "ocak_hasar": 0.0, "bayilma": 0, "yapi": 0}
+var sayac := {"kazilan": 0, "oldurulen": 0, "ocak_hasar": 0.0, "bayilma": 0, "yapi": 0, "patlama": 0, "cokme": 0}
 const SONSUZ := 1.0e9
 
 
@@ -243,6 +243,8 @@ func _oyuncu_adim(i: int, dt: float, g: Dictionary) -> void:
 		olaylar.append({"tur": "sec", "i": i})
 	if g.get("kur", false):
 		yapi_kur(i, Veri.YAPILAR[o["secili"]]["id"])
+	if g.get("patlat", false):
+		patlat(i)
 	var yk: String = g.get("yukselt", "")
 	if yk != "":
 		yukselt_al(i, yk)
@@ -368,16 +370,7 @@ func _kurulabilir(c: Vector2i, id: String) -> bool:
 		if c.y < Veri.YUZEY:
 			return false
 		# Gövdesi hücreye taşan oyuncu ya da yaratık varsa dolgu konmaz (içine gömülmesin).
-		var m := merkez(c)
-		for o: Dictionary in oyuncular:
-			var f: Vector2 = ((o["p"] as Vector2) - m).abs()
-			if f.x < 0.5 + Veri.GOVDE and f.y < 0.5 + Veri.GOVDE:
-				return false
-		for y: Dictionary in yaratiklar:
-			var f: Vector2 = ((y["p"] as Vector2) - m).abs()
-			if f.x < 0.5 + float(Veri.YARATIK[y["tur"]]["r"]) and f.y < 0.5 + float(Veri.YARATIK[y["tur"]]["r"]):
-				return false
-		return true
+		return _hucre_bos(c)
 	return not yapilar.has(c)
 
 
@@ -407,8 +400,101 @@ func yukselt_al(i: int, id: String) -> bool:
 
 # ---------------------------------------------------------------- yapılar ve yaratıklar
 
+## Bir fıçının etki alanındaki yaratık sayısı.
+func ficida(c: Vector2i) -> int:
+	var n := 0
+	for y: Dictionary in yaratiklar:
+		if merkez(c).distance_to(y["p"]) < Veri.BARUT_R:
+			n += 1
+	return n
+
+
+## Patlat tuşunun ateşleyeceği fıçı: yanında en çok yaratık olan. Yaratık yoksa (-1, -1).
+func hedef_fici() -> Vector2i:
+	var sec := Vector2i(-1, -1)
+	var en := 0
+	for c: Vector2i in yapilar:
+		if yapilar[c]["tur"] == "barut" and not yapilar[c].has("fitil"):
+			var n := ficida(c)
+			if n > en:
+				en = n
+				sec = c
+	return sec
+
+
+func patlat(i: int) -> bool:
+	var c := hedef_fici()
+	if c.x < 0:
+		var var_mi := yapilar.values().any(func(y: Dictionary) -> bool: return y["tur"] == "barut")
+		olaylar.append({"tur": "fici_bos" if var_mi else "fici_yok", "i": i})
+		return false
+	yapilar[c]["fitil"] = Veri.BARUT_FITIL
+	olaylar.append({"tur": "fitil", "p": merkez(c), "i": i})
+	return true
+
+
+func _patla(c: Vector2i) -> void:
+	yapilar.erase(c)
+	sayac["patlama"] += 1
+	var m := merkez(c)
+	var vurulan := 0
+	for y: Dictionary in yaratiklar:
+		if m.distance_to(y["p"]) < Veri.BARUT_R:
+			_yarala(y, Veri.BARUT_HASAR, m)
+			vurulan += 1
+	for i in oyuncular.size():
+		var o: Dictionary = oyuncular[i]
+		if o["baygin_t"] <= 0.0 and m.distance_to(o["p"]) < Veri.BARUT_R * 0.8:
+			o["can"] = int(o["can"]) - 2
+			o["hasar_t"] = Veri.OYUNCU_HASAR_ARA
+			olaylar.append({"tur": "oyuncu_yara", "i": i, "p": o["p"]})
+			if int(o["can"]) <= 0:
+				o["baygin_t"] = Veri.BAYGIN_SURE
+				sayac["bayilma"] += 1
+				olaylar.append({"tur": "bayildi", "i": i, "p": o["p"]})
+	# Çökme: boş tünel hücreleri toprakla dolar. Mağaranın içi, yüzey ve kuyunun ağzı çökmez.
+	var r := int(ceil(Veri.BARUT_COKME))
+	for yy in range(c.y - r, c.y + r + 1):
+		for xx in range(c.x - r, c.x + r + 1):
+			var h := Vector2i(xx, yy)
+			if merkez(h).distance_to(m) > Veri.BARUT_COKME or yy <= Veri.YUZEY or not Harita.icinde(xx, yy) or harita.al(xx, yy) != Veri.BOS:
+				continue
+			if harita.yuvalar.any(func(yv: Vector2i) -> bool: return absi(h.x - yv.x) <= 3 and absi(h.y - yv.y) <= 2):
+				continue
+			if yapilar.has(h) or not _hucre_bos(h):
+				continue
+			harita.koy(xx, yy, Veri.TOPRAK)
+			sayac["cokme"] += 1
+	_alan_kirli = true
+	olaylar.append({"tur": "patladi", "p": m, "vurulan": vurulan})
+	# Zincirleme: yakındaki öbür fıçılar da tutuşur.
+	for k: Vector2i in yapilar:
+		if yapilar[k]["tur"] == "barut" and not yapilar[k].has("fitil") and merkez(k).distance_to(m) < Veri.BARUT_R + 0.5:
+			yapilar[k]["fitil"] = 0.15
+
+
+## Hücreye gövdesi taşan oyuncu ya da sağ kalan yaratık var mı?
+func _hucre_bos(c: Vector2i) -> bool:
+	var m := merkez(c)
+	for o: Dictionary in oyuncular:
+		var f: Vector2 = ((o["p"] as Vector2) - m).abs()
+		if f.x < 0.5 + Veri.GOVDE and f.y < 0.5 + Veri.GOVDE:
+			return false
+	for y: Dictionary in yaratiklar:
+		var f: Vector2 = ((y["p"] as Vector2) - m).abs()
+		var r := float(Veri.YARATIK[y["tur"]]["r"])
+		if float(y["can"]) > 0.0 and f.x < 0.5 + r and f.y < 0.5 + r:
+			return false
+	return true
+
+
 func _yapilar_adim(dt: float) -> void:
 	var silinecek: Array = []
+	for c: Vector2i in yapilar.keys():
+		if yapilar.has(c) and yapilar[c].has("fitil"):
+			yapilar[c]["fitil"] = float(yapilar[c]["fitil"]) - dt
+			if float(yapilar[c]["fitil"]) <= 0.0:
+				_patla(c)
 	for c: Vector2i in yapilar:
 		var y: Dictionary = yapilar[c]
 		y["t"] = float(y["t"]) - dt

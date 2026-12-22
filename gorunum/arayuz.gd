@@ -211,10 +211,10 @@ func _menu(e: Vector2) -> void:
 		var zafer := int(kayit.get("zafer", 0))
 		_yazi(Vector2(0, y + 262), "En iyi: %d gece atlatıldı%s" % [en_iyi, ("   Zafer: %d" % zafer) if zafer > 0 else ""], 20, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	if kucuk:
-		_yazi(Vector2(0, e.y - 50), "Kazıcı: WASD  Boşluk  Q  E", 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
-		_yazi(Vector2(0, e.y - 18), "Bekçi: oklar  Enter  Sağ Shift  Sağ Ctrl", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
+		_yazi(Vector2(0, e.y - 50), "Kazıcı: WASD  Boşluk  Q  E  R", 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
+		_yazi(Vector2(0, e.y - 18), "Bekçi: oklar  Enter  Sağ Shift / Ctrl / Alt", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	else:
-		_yazi(Vector2(0, e.y - 50), "Kazıcı: W A S D, Boşluk vur, Q seç, E kur      Bekçi: yön tuşları, Enter vur, Sağ Shift seç, Sağ Ctrl kur", 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
+		_yazi(Vector2(0, e.y - 50), "Kazıcı: W A S D, Boşluk vur, Q seç, E kur, R patlat      Bekçi: oklar, Enter vur, Sağ Shift seç, Sağ Ctrl kur, Sağ Alt patlat", 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 		_yazi(Vector2(0, e.y - 22), "Tek kişide iki takım da çalışır. Ocaktayken 1-4 ile yükselt. Esc duraklatır.", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 
 
@@ -272,6 +272,10 @@ func _hud(e: Vector2) -> void:
 			ocakta = true
 	if ocakta and mod == "oyun":
 		_ocak_panel(e)
+	# Fıçının yanında yaratık varsa patlatma düğmesi.
+	if mod == "oyun" and dunya.hedef_fici().x >= 0:
+		var pr := Rect2(e.x * 0.5 - 150, e.y - 186, 300, 46)
+		_dugme(pr, "%s: PATLAT (%d yaratık)" % ["R" if oyuncu_sayisi == 1 else "R / Sağ Alt", dunya.ficida(dunya.hedef_fici())], "patlat", null, 21, true)
 	# Alt: yapı çubukları.
 	for i in dunya.oyuncular.size():
 		_yapi_cubugu(e, i)
@@ -315,7 +319,7 @@ func _ocak_panel(e: Vector2) -> void:
 func _yapi_cubugu(e: Vector2, i: int) -> void:
 	var o: Dictionary = dunya.oyuncular[i]
 	var n := Veri.YAPILAR.size()
-	var kg := 132.0
+	var kg := minf(132.0, (e.x - 32.0) / n - 6.0)
 	if dunya.oyuncular.size() == 2:
 		kg = minf(kg, (e.x * 0.5 - 32.0) / n - 6.0)
 	var gen := n * (kg + 6.0)
@@ -362,6 +366,12 @@ func _yapi_simge(m: Vector2, id: String) -> void:
 			draw_circle(m, 12.0, Color(Renk.FENER, 0.25))
 			draw_rect(Rect2(m - Vector2(5, 7), Vector2(10, 13)), Renk.FENER)
 			draw_rect(Rect2(m - Vector2(6, 9), Vector2(12, 3)), Renk.MUREKKEP)
+		"barut":
+			draw_rect(Rect2(m + Vector2(-9, -8), Vector2(18, 19)), Renk.AHSAP)
+			draw_rect(Rect2(m + Vector2(-10, -4), Vector2(20, 3)), Renk.MUREKKEP)
+			draw_rect(Rect2(m + Vector2(-10, 5), Vector2(20, 3)), Renk.MUREKKEP)
+			draw_line(m + Vector2(0, -8), m + Vector2(6, -13), Renk.SOLUK, 2.0)
+			draw_circle(m + Vector2(6, -13), 2.5, Renk.ATES)
 		"kule":
 			draw_colored_polygon(PackedVector2Array([m + Vector2(-8, 11), m + Vector2(-4, -6), m + Vector2(4, -6), m + Vector2(8, 11)]), Renk.KULE)
 			draw_circle(m + Vector2(0, -9), 4.0, Renk.KIVILCIM)
@@ -375,6 +385,11 @@ func siradaki() -> String:
 	var vur := "Boşluk" if tek else "Boşluk / Enter"
 	var kaynak := int(dunya.canta["komur"]) + int(dunya.canta["demir"])
 	if dunya.gece:
+		var fici := false
+		for h: Vector2i in dunya.yapilar:
+			fici = fici or dunya.yapilar[h]["tur"] == "barut"
+		if fici and dunya.saat < 14.0:
+			return "Fıçının yanından geçerlerken R ile patlat. Tünel çöker, uzak dur."
 		var yakin := false
 		for y: Dictionary in dunya.yaratiklar:
 			if (y["p"] as Vector2).distance_to(dunya.ocak_merkez()) < 8.0:
@@ -392,6 +407,8 @@ func siradaki() -> String:
 				return "Bir mağaraya açık yol var! Tünele dolgu koy (Q ile seç, E ile kur)."
 		if dunya.gun == 3:
 			return "Bu gece yarasalar da gelir: kazık işlemez, fener ve kule kur."
+		if dunya.gun >= 2 and dunya.sayac["patlama"] == 0 and dunya.karsilar({"komur": 3, "tas": 1}) and dunya.saat < Veri.GUNDUZ - 12.0:
+			return "Yolun üstüne barut fıçısı koy (Q ile seç, E ile kur). Gece R ile patlatırsın."
 		if dunya.gun >= 2 and int(dunya.yukselt["zirh"]) == 0 and dunya.karsilar({"tas": 4, "komur": 2}):
 			return "Ocağa dön: 3 ile ocak zırhı al, gelen hasar azalır."
 		return "Gece geliyor. Kuyuya kazık ya da kule kur, ocağın başına dön."
@@ -433,9 +450,10 @@ func _son_panel(e: Vector2) -> void:
 	_satir(r, y + 34, "Kurulan yapı", str(s["yapi"]))
 	_satir(r, y + 68, "Yenilen yaratık", str(s["oldurulen"]))
 	_satir(r, y + 102, "Ocağa hasar", str(int(s["ocak_hasar"])))
-	_satir(r, y + 136, "Bayılma", str(s["bayilma"]))
+	_satir(r, y + 136, "Patlatılan fıçı", str(s["patlama"]))
+	_satir(r, y + 170, "Bayılma", str(s["bayilma"]))
 	if not kazandi:
-		_yazi(Vector2(r.position.x, y + 176), "İpucu: mağaraya giden tüneli dolguyla kes, kuyuya kazık diz.", 18, Renk.SOLUK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
+		_yazi(Vector2(r.position.x, y + 199), "İpucu: mağaraya giden tüneli dolguyla kes, yola barut koy.", 18, Renk.SOLUK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	var by := r.end.y - 70
 	_dugme(Rect2(r.position.x + 40, by, 230, 50), "Yeni harita (Enter)", "tekrar", null, 21, true)
 	_dugme(Rect2(r.position.x + 290, by, 230, 50), "Menü", "menu", null, 21)

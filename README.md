@@ -29,6 +29,9 @@ survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; th
 | Kazık | 2 taş, 1 demir | Üstünden geçeni yaralar |
 | Fener | 2 kömür | Aydınlatır, yaratık yavaşlar |
 | Kıvılcım kulesi | 3 demir, 2 kömür | Yakındakine ateş eder |
+| Barut fıçısı | 3 kömür, 1 taş | Yaratıklar yanından geçerken patlatırsın: yakındakileri vurur, tüneli çökertir, yakındaki fıçıları da tutuşturur |
+
+Patlama sana da zarar verir. Çöken tünel sabah yeniden kazılır.
 
 Zorluk: Normal ya da Kolay. Kolayda her üç yaratıktan biri gelmez ve ocak daha az hasar alır.
 
@@ -40,6 +43,7 @@ Zorluk: Normal ya da Kolay. Kolayda her üç yaratıktan biri gelmez ve ocak dah
 | Vur | Boşluk ya da F | Enter |
 | Yapı seç | Q | Sağ Shift |
 | Yapı kur | E | Sağ Ctrl |
+| Fıçıyı patlat (gece) | R ya da ekrandaki düğme | Sağ Alt |
 | Ocak yükseltmesi (kazma, kürek, zırh, onarım) | 1 / 2 / 3 / 4 ya da panele tıkla | |
 | Duraklat | Esc | |
 
@@ -62,11 +66,11 @@ Testler: `godot --headless --path . -s res://testler/calistir.gd`
 - `testler/`: mantık testleri ve oyuncu profili benzetimi
 - `DURUM.md`: durum
 
-Görseller ve sesler kodla üretilir; hazır görsel ya da ses dosyası yoktur.
+Görseller ve ses efektleri kodla üretilir. Müzik: Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0; bkz. `muzik/KAYNAK.txt`.
 
 ## Bilinen eksikler
 
-Prototip. Tuş atama yok, dokunmatik denetim ve oyun kolu desteği yok. İçerik az: 4 yaratık, 5 yapı.
+Prototip. Tuş atama yok, dokunmatik denetim ve oyun kolu desteği yok. İçerik az: 4 yaratık, 6 yapı.
 Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle ve telefonda denenmedi.
 
@@ -74,6 +78,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.2.0`: yarasa (kazığı aşar, fenerde yavaşlar), taş duvar, ocak zırhı (3 düzey, düzey başına ocağa gelen hasar %15 az) ve kodla üretilmiş gündüz/gece müziği; ses düğmesi Açık / Müziksiz / Kapalı.
+- `v0.3.0`: barut fıçısı (uzaktan patlatılır, tüneli çökertir, zincirleme tutuşur) ve yeni gündüz/gece müziği.
 
 ## Lisans
 
