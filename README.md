@@ -83,6 +83,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.6.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 - `v0.6.0`: Nöbetçi odası: geceler ve yenilen yaratıklar köz bırakır, közle kalıcı kolaylıklar ve üç yeni yapı (kapı, yem, matkap) açılır. Yeni yaratık kabarcık ölünce yakındaki yapıları eritir. Yapı çubuğuna tıklanabilir.
 - `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
