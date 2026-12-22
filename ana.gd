@@ -29,6 +29,7 @@ var _sure_sahne := 0
 
 
 var dokun: CanvasLayer # telefon tuşları
+var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 
 
 func _ready() -> void:
@@ -50,6 +51,13 @@ func _ready() -> void:
 	dokun.duzen = _dokun_duzen
 	dokun.durak_yeri = Vector2(0.72, 0.0)
 	add_child(dokun)
+	ortak = preload("res://gorunum/ortak.gd").new()
+	ortak.adres = "https://furkiozknn.github.io/ocak-nobeti/"
+	ortak.menude = func() -> bool:
+		ortak.kose.y = 0.0 if mod == "menu" else 1.0 # duraklatmada malzeme sayacını örtmesin
+		return mod in ["menu", "duraklat"]
+	ortak.paylas = _paylas_metni
+	add_child(ortak)
 	_yukle()
 	if _args.has("boyut"):
 		var b: PackedStringArray = str(_args["boyut"]).split("x")
@@ -213,6 +221,12 @@ func _tus_eylemi(k: int) -> void:
 			elif k == KEY_ESCAPE:
 				_istek("menu", null)
 
+
+## Oyun sonunda paylaşılacak cümle.
+func _paylas_metni() -> String:
+	if mod != "son" or _oto:
+		return ""
+	return "Ocak Nöbeti'nde ocağı %d gece korudum. Sen kaç gece dayanırsın?" % (dunya.gun if dunya.kazandi else dunya.gun - 1)
 
 ## Telefonda ekranda görünecek tuşlar.
 func _dokun_duzen() -> Array:

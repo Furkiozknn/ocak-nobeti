@@ -514,12 +514,13 @@ func _parlak_ciz() -> void:
 		var b: float = p["boy"]
 		c.draw_rect(Rect2((p["p"] as Vector2) - Vector2(b, b) * 0.5, Vector2(b, b)), Color(p["renk"], a))
 	for y: Dictionary in _yazilar:
+		var metin := tr(y["metin"])
 		var a := clampf(float(y["omur"]) * 2.0, 0.0, 1.0)
 		var fb := int(15 * yazi_olcek)
-		var gen := _font.get_string_size(y["metin"], HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x
+		var gen := _font.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x
 		var p: Vector2 = (y["p"] as Vector2) - Vector2(gen * 0.5, 0)
-		c.draw_string_outline(_font, p, y["metin"], HORIZONTAL_ALIGNMENT_LEFT, -1, fb, 5, Color(Renk.MUREKKEP, a))
-		c.draw_string(_font, p, y["metin"], HORIZONTAL_ALIGNMENT_LEFT, -1, fb, Color(y["renk"], a))
+		c.draw_string_outline(_font, p, metin, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, 5, Color(Renk.MUREKKEP, a))
+		c.draw_string(_font, p, metin, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, Color(y["renk"], a))
 	# İki kişide ad etiketleri, baygınlıkta "z".
 	for i in dunya.oyuncular.size():
 		var o: Dictionary = dunya.oyuncular[i]
@@ -529,7 +530,7 @@ func _parlak_ciz() -> void:
 				var t := fmod(zaman * 0.8 + k / 3.0, 1.0)
 				c.draw_string(_font, px + Vector2(6 + k * 4, -14 - t * 18), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 12 + k * 2, Color(Renk.YAZI, 1.0 - t))
 		elif dunya.oyuncular.size() == 2 and yazilar_acik:
-			var ad: String = Renk.OYUNCU_AD[i]
+			var ad: String = tr(Renk.OYUNCU_AD[i])
 			var fb := int(12 * yazi_olcek)
 			var gen := _font.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x
 			c.draw_string_outline(_font, px + Vector2(-gen * 0.5, -24), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, 4, Renk.MUREKKEP)

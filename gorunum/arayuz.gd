@@ -90,6 +90,7 @@ func _gui_input(e: InputEvent) -> void:
 
 
 func _dugme(r: Rect2, metin: String, eylem: String, veri: Variant = null, boy: int = 24, vurgu: bool = false, etkin := true) -> void:
+	metin = tr(metin)
 	if etkin:
 		_dugmeler.append([r, eylem, veri])
 	var ust := r.has_point(_fare) and etkin
@@ -110,6 +111,7 @@ func _dugme(r: Rect2, metin: String, eylem: String, veri: Variant = null, boy: i
 
 
 func _yazi(p: Vector2, metin: String, boy: int, renk: Color, gen: float = -1.0, hiza := HORIZONTAL_ALIGNMENT_LEFT, kenar := 0) -> void:
+	metin = tr(metin)
 	if kucuk and boy < 22:
 		boy = int(boy * 1.35)
 	if kenar > 0:
@@ -177,7 +179,7 @@ func _draw() -> void:
 
 
 func _baslik(m: Vector2, boy: int) -> void:
-	var metin := "Ocak Nöbeti"
+	var metin := tr("Ocak Nöbeti")
 	var gen := _font.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
 	var p := m - Vector2(gen * 0.5, 0)
 	for k in 4:
@@ -281,7 +283,7 @@ func _hud(e: Vector2) -> void:
 		_yapi_cubugu(e, i)
 	# Sıradaki ipucu.
 	if mod == "oyun":
-		var ip := siradaki()
+		var ip := tr(siradaki())
 		if ip != "":
 			var iy := e.y - 104.0
 			var ib := 25 if kucuk else 19
@@ -337,7 +339,7 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 		draw_rect(r, Color(Renk.PANEL, 0.88 if secili else 0.65))
 		draw_rect(r, Renk.OYUNCU[i] if secili else Renk.MUREKKEP, false, 3.0 if secili else 2.0)
 		_yapi_simge(r.position + Vector2(18, 26), y["id"])
-		var ad: String = y["ad"].split(" ")[0]
+		var ad: String = tr(y["ad"].split(" ")[0])
 		var fb := 21 if kucuk else 16
 		while fb > 12 and _font.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x > kg - 40.0:
 			fb -= 1

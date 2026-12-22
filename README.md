@@ -1,5 +1,7 @@
 # Ocak Nöbeti
 
+*English:* free browser game, [play it here](https://furkiozknn.github.io/ocak-nobeti/). The menu has a Türkçe/English button.
+
 Gündüz kaz, gece ocağı koru. Ama dikkat: kazdığın tünel gece yaratıkların yolu olur.
 Tek kişi ya da aynı klavyede iki kişi (biri kazıcı, biri bekçi).
 
@@ -76,6 +78,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.2.0`: yarasa (kazığı aşar, fenerde yavaşlar), taş duvar, ocak zırhı (3 düzey, düzey başına ocağa gelen hasar %15 az) ve kodla üretilmiş gündüz/gece müziği; ses düğmesi Açık / Müziksiz / Kapalı.
