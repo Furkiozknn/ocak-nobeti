@@ -89,7 +89,7 @@ const TABLO := [
 	["Ocağa dön: 1 ile kazmayı yükselt, daha hızlı kazarsın.", "Return to the hearth: 1 upgrades the pickaxe, dig faster."],
 	["Düz aşağı kazma: mağaraya ulaşan tünel ocağa otoyol olur.", "Don't dig straight down: a tunnel into a cave is a highway to the hearth."],
 	["Yeniden başla", "Restart"],
-	["Sabah oldu, ocak yanıyor!", "Morning came, the hearth still burns!"],
+	["Sabah oldu, ocak yanıyor!", "Dawn! The hearth burns!"],
 	["Ocak söndü", "The hearth went out"],
 	["# gecenin # tanesi atlatıldı", "# nights, # survived"],
 	["Kazılan karo", "Tiles dug"],

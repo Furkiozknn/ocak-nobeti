@@ -83,6 +83,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.6.3`: İngilizce kazanma başlığı panele sığıyor.
 - `v0.6.2`: telefonda bütün yapılar dokunarak seçiliyor; telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.6.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 - `v0.6.0`: Nöbetçi odası: geceler ve yenilen yaratıklar köz bırakır, közle kalıcı kolaylıklar ve üç yeni yapı (kapı, yem, matkap) açılır. Yeni yaratık kabarcık ölünce yakındaki yapıları eritir. Yapı çubuğuna tıklanabilir.
