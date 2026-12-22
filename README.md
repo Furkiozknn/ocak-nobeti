@@ -78,6 +78,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.2.0`: yarasa (kazığı aşar, fenerde yavaşlar), taş duvar, ocak zırhı (3 düzey, düzey başına ocağa gelen hasar %15 az) ve kodla üretilmiş gündüz/gece müziği; ses düğmesi Açık / Müziksiz / Kapalı.
+- `v0.3.1`: iki kişilik ekranda yapı kutularındaki bedel rakamı artık kesilmiyor.
 - `v0.3.0`: barut fıçısı (uzaktan patlatılır, tüneli çökertir, zincirleme tutuşur) ve yeni gündüz/gece müziği.
 
 ## Lisans

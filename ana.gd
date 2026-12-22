@@ -605,6 +605,26 @@ func _tikla_testi() -> void:
 	var e2 := e.duplicate()
 	e2.pressed = false
 	get_viewport().push_input(e2, true)
+	# Sağ Alt: bekçi fıçıyı patlatır.
+	var fk := Vector2i(Veri.OCAK.x, Veri.YUZEY + 12)
+	dunya.harita.koy(fk.x, fk.y, Veri.BOS)
+	dunya.yapilar[fk] = {"tur": "barut", "omur": 1, "t": 0.0}
+	dunya._yaratik_cikar("dev", 0)
+	dunya.yaratiklar[0]["p"] = Dunya.merkez(fk)
+	var e3 := InputEventKey.new()
+	e3.keycode = KEY_ALT
+	e3.physical_keycode = KEY_ALT
+	e3.location = KEY_LOCATION_RIGHT
+	e3.pressed = true
+	get_viewport().push_input(e3, true)
+	for k in 20:
+		if dunya.sayac["patlama"] > 0:
+			break
+		await _bekle(0.2)
+	sonuc.append(["Sağ Alt fıçıyı patlattı", dunya.sayac["patlama"] == 1])
+	var e4 := e3.duplicate()
+	e4.pressed = false
+	get_viewport().push_input(e4, true)
 	# Oyun sonu.
 	dunya.ocak_can = 0.0
 	for k in 40: # yavaş bilgisayarda oyun saati gerçek saatten geri kalır

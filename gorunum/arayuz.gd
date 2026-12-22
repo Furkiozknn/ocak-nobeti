@@ -146,13 +146,13 @@ func _kaynak_simge(m: Vector2, tur: String, r: float) -> void:
 	draw_arc(m, r * 1.25, 0.0, TAU, 16, Color(Renk.MUREKKEP, 0.0), 1.0)
 
 
-func _bedel_yaz(p: Vector2, bedel: Dictionary, boy: int) -> void:
+func _bedel_yaz(p: Vector2, bedel: Dictionary, boy: int, ara := 44.0) -> void:
 	var x := p.x
 	for k: String in bedel:
 		var yeter := dunya != null and int(dunya.canta[k]) >= int(bedel[k])
 		_kaynak_simge(Vector2(x + 8, p.y - boy * 0.35), k, boy * 0.38)
 		_yazi(Vector2(x + 18, p.y), str(bedel[k]), boy, Renk.YAZI if yeter else Renk.KOTU, -1, HORIZONTAL_ALIGNMENT_LEFT, 4)
-		x += 44
+		x += ara
 
 
 # ---------------------------------------------------------------- çizim
@@ -342,7 +342,7 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 		while fb > 12 and _font.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x > kg - 40.0:
 			fb -= 1
 		draw_string(_font, r.position + Vector2(36, 22), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, Renk.YAZI if yeter else Renk.SOLUK)
-		_bedel_yaz(r.position + Vector2(32, 46), y["gerek"], 15)
+		_bedel_yaz(r.position + Vector2(32, 46), y["gerek"], 15, 44.0 if kg > 110.0 else 30.0)
 
 
 func _yapi_simge(m: Vector2, id: String) -> void:

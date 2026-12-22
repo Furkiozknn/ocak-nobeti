@@ -75,7 +75,7 @@
 ## Ölçümler ve testler (19.12.2026)
 
 - **Mantık testleri:** 113/113 (22.12; `HIZLI=1` bot oyunlarını atlar). İçinde tek ve iki kişilik birer tam bot oyunu var.
-- **Tıklama testi:** 19/19 (22.12, 1280x720); 0.2'de 18/18, hem 1280x720 hem 640x360.
+- **Tıklama testi:** 20/20 (22.12, 1280x720); 0.2'de 18/18, hem 1280x720 hem 640x360.
 - **Profiller (0.2, Normal, tek kişi, 3 harita):**
   - Yapı kuran 5 profil 3/3; acemi 0/3, idareli 0/3, yayıncı 3/3.
   - Kolayda acemi, idareli ve yayıncı 3/3.
