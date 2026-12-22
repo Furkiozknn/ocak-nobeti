@@ -324,7 +324,7 @@ func _savun(d: Dunya, i: int, o: Dictionary, g: Dictionary, dt: float, aksam: bo
 			var c: Vector2i = pl[0]
 			var id: String = pl[1]
 			var gerek: Dictionary = {}
-			for b: Dictionary in Veri.YAPILAR:
+			for b: Dictionary in d.acik_yapilar:
 				if b["id"] == id:
 					gerek = b["gerek"]
 			if d.yapilar.has(c) or d.harita.kati(c.x, c.y) or not d.karsilar(gerek):
@@ -447,8 +447,8 @@ func _git_kur(d: Dunya, o: Dictionary, g: Dictionary, c: Vector2i, id: String, d
 			return _maden(d, 0, o, g, dt)
 		return _yolu_izle(d, o, g, dt)
 	var sec := 0
-	for k in Veri.YAPILAR.size():
-		if Veri.YAPILAR[k]["id"] == id:
+	for k in d.acik_yapilar.size():
+		if d.acik_yapilar[k]["id"] == id:
 			sec = k
 	if int(o["secili"]) != sec:
 		g["sec"] = true

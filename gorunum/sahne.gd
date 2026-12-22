@@ -274,6 +274,21 @@ func olay(o: Dictionary) -> void:
 		"kurdu":
 			_toz(p, Renk.TOZ, 14, 150.0)
 			_halkalar.append({"p": p, "omur": 0.4, "ilk": 0.4, "renk": Renk.ISIK, "r": 26.0})
+		"matkap":
+			_toz(p, _karo_renk(int(o["karo"])), 9)
+			var mv: String = o["verir"]
+			if mv != "" and mv != "tas":
+				_yazi_ekle(p + Vector2(0, -10), "+1 " + Renk.CANTA_AD[mv], Renk.CANTA[mv])
+		"matkap_bitti", "yem_bitti":
+			_toz(p, Renk.SOLUK, 10, 120.0)
+		"kapi_kirildi":
+			_toz(p, Renk.AHSAP, 18, 200.0)
+			_sarsinti = maxf(_sarsinti, 3.0)
+		"asit":
+			_toz(p, Renk.ASIT, 26, 240.0, false)
+			_halkalar.append({"p": p, "omur": 0.45, "ilk": 0.45, "renk": Renk.ASIT, "r": Veri.KABARCIK_R * H})
+			if int(o["eriyen"]) > 0:
+				_yazi_ekle(p + Vector2(0, -20), "%d yapı eridi" % int(o["eriyen"]), Renk.ASIT)
 		"kemirdi":
 			_toz(p, Renk.KOTU.darkened(0.3), 10)
 		"ocak_vuruldu":
@@ -353,9 +368,11 @@ func _isiklari_kur() -> void:
 			_isiklar.append([Dunya.merkez(c), Veri.FENER_R + 1.8, 1.0])
 		elif tur == "kule":
 			_isiklar.append([Dunya.merkez(c), 2.2, 0.6])
-		elif tur == "barut":
+		elif tur == "matkap":
+			_isiklar.append([Dunya.merkez(c), 2.0, 0.6])
+		elif tur in ["barut", "kapi", "yem"]:
 			_isiklar.append([Dunya.merkez(c), 1.8, 0.7])
-	var ates := clampf(dunya.ocak_can / Veri.OCAK_CAN, 0.2, 1.0)
+	var ates := clampf(dunya.ocak_can / dunya.ocak_max, 0.2, 1.0)
 	_isiklar.append([dunya.ocak_merkez(), 3.5 + ates * 2.0, 1.0])
 
 
@@ -655,7 +672,7 @@ func _kesik_yol(c: CanvasItem, yol: Array, renk: Color, kal: float) -> void:
 ## parlak: false ise gövde (ışıkla kararır), true ise ateş ve ışıma.
 func _ocak_ciz(c: CanvasItem, parlak: bool) -> void:
 	var m := dunya.ocak_merkez() * H
-	var oran := clampf(dunya.ocak_can / Veri.OCAK_CAN, 0.0, 1.0)
+	var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
 	var parla := 0.85 + 0.15 * sin(zaman * 9.0) * sin(zaman * 5.3)
 	var agiz := Rect2(m + Vector2(-10, -2), Vector2(20, 18))
 	if parlak:
@@ -732,6 +749,41 @@ func _yapilar_ciz(c: CanvasItem, parlak: bool) -> void:
 					c.draw_rect(Rect2(alt + Vector2(-12, -18), Vector2(24, 3)), Renk.MUREKKEP)
 					c.draw_rect(Rect2(alt + Vector2(-12, -7), Vector2(24, 3)), Renk.MUREKKEP)
 					c.draw_line(alt + Vector2(0, -22), m + Vector2(6, -14), Renk.SOLUK, 2.0)
+			"kapi":
+				if parlak:
+					continue
+				# Yanında oyuncu varsa kanat açık durur.
+				var acik := dunya.oyuncular.any(func(oy: Dictionary) -> bool: return (oy["p"] as Vector2).distance_to(Dunya.merkez(h)) < 1.0)
+				var ust := m - Vector2(0, H * 0.5)
+				c.draw_rect(Rect2(ust + Vector2(-H * 0.5, 0), Vector2(4, H)), Renk.AHSAP_KOYU)
+				c.draw_rect(Rect2(ust + Vector2(H * 0.5 - 4, 0), Vector2(4, H)), Renk.AHSAP_KOYU)
+				var gen := 6.0 if acik else H - 8.0
+				var kr := Rect2(ust + Vector2(-H * 0.5 + 4, 1), Vector2(gen, H - 2))
+				c.draw_rect(kr, Renk.AHSAP)
+				if not acik:
+					for k in 3:
+						c.draw_line(kr.position + Vector2(gen * (k + 1) / 4.0, 0), kr.position + Vector2(gen * (k + 1) / 4.0, kr.size.y), Renk.AHSAP_KOYU, 1.5)
+				c.draw_rect(Rect2(kr.position + Vector2(0, 6), Vector2(gen, 3)), Renk.KAZIK)
+				c.draw_rect(Rect2(kr.position + Vector2(0, kr.size.y - 9), Vector2(gen, 3)), Renk.KAZIK)
+			"yem":
+				if parlak:
+					continue
+				var dolu := clampf(float(y["omur"]) / Veri.YEM_OMUR, 0.15, 1.0)
+				c.draw_rect(Rect2(alt + Vector2(-13, -7), Vector2(26, 7)), Renk.AHSAP_KOYU)
+				c.draw_circle(alt + Vector2(0, -7 - 5.0 * dolu), 9.0 * dolu, Color(0.72, 0.3, 0.28))
+				c.draw_line(alt + Vector2(-9 * dolu, -9 - 9 * dolu), alt + Vector2(9 * dolu, -6 - 3 * dolu), Color(0.95, 0.9, 0.82), 3.0)
+			"matkap":
+				var yn := Vector2(y["yon"] as Vector2i)
+				var dn := yn.orthogonal()
+				var don := sin(zaman * 30.0) * 2.0
+				if parlak:
+					c.draw_circle(m - yn * 6.0, 2.5, Renk.ATES if fmod(zaman, 0.5) < 0.25 else Renk.ATES_UC)
+				else:
+					c.draw_colored_polygon(PackedVector2Array([m - yn * 13 + dn * 9, m + yn * 2 + dn * 9, m + yn * 2 - dn * 9, m - yn * 13 - dn * 9]), Renk.KULE)
+					c.draw_colored_polygon(PackedVector2Array([m + yn * 2 + dn * 7, m + yn * 15, m + yn * 2 - dn * 7]), Renk.KAZIK)
+					for k in 2:
+						var kx := 4.0 + k * 5.0
+						c.draw_line(m + yn * kx + dn * (5.0 - k * 2.0 + don * 0.5), m + yn * (kx + 2.0) - dn * (5.0 - k * 2.0 - don * 0.5), Renk.MUREKKEP, 1.5)
 			"kule":
 				var top := alt + Vector2(0, -28)
 				var hazir := float(y["t"]) <= 0.0
@@ -757,10 +809,10 @@ func _kazi_catlak(c: CanvasItem) -> void:
 		_catlak(c, h, float(o["kazi_t"]) / sure, Color(0, 0, 0, 0.75))
 	for y: Dictionary in dunya.yaratiklar:
 		var h: Vector2i = y["kemir_hucre"]
-		if h.x < 0 or float(y["kemir_t"]) <= 0.0 or not dunya.harita.kati(h.x, h.y):
+		if h.x < 0 or float(y["kemir_t"]) <= 0.0 or (not dunya.harita.kati(h.x, h.y) and not dunya._kapi_mi(h)):
 			continue
 		var k := dunya.harita.al(h.x, h.y)
-		var sure: float = Veri.KEMIR_SURE.get(k, 3.0)
+		var sure: float = Veri.KAPI_KEMIR if dunya._kapi_mi(h) else float(Veri.KEMIR_SURE.get(k, 3.0))
 		_catlak(c, h, float(y["kemir_t"]) / sure, Color(Renk.KOTU, 0.8))
 
 
@@ -821,6 +873,18 @@ static func yaratik_ciz(n: CanvasItem, px: Vector2, tur: String, olcek: float, l
 			if goz:
 				n.draw_rect(Rect2(c + Vector2(-r * 0.5, -r * 0.25), Vector2(3, 3) * olcek), Renk.GOZ)
 				n.draw_rect(Rect2(c + Vector2(r * 0.5 - 3.0 * olcek, -r * 0.25), Vector2(3, 3) * olcek), Renk.GOZ)
+		"kabarcik":
+			# Şişkin, içi asit dolu: karanlıkta da sırtı parlar.
+			var sis := 1.0 + 0.08 * sin(t * 5.0 + px.x * 0.05)
+			if gorunur:
+				n.draw_circle(px, r * 1.1 * sis, govde)
+				for k in 4:
+					n.draw_line(px + Vector2(-r + k * r * 0.65, r * 0.8), px + Vector2(-r + k * r * 0.65 + kipir, r * 1.25), govde, 3.0 * olcek)
+			if goz:
+				for k in 3:
+					n.draw_circle(px + Vector2(-r * 0.5 + k * r * 0.45, -r * (0.45 + 0.2 * (k % 2))) * sis, r * (0.3 - 0.04 * k), Color(Renk.ASIT, 0.85))
+				n.draw_rect(Rect2(px + Vector2(r * 0.55, -r * 0.05), Vector2(3, 3) * olcek), Renk.GOZ)
+				n.draw_rect(Rect2(px + Vector2(r * 0.85, -r * 0.05), Vector2(3, 3) * olcek), Renk.GOZ)
 		"dev":
 			if gorunur:
 				n.draw_circle(px + Vector2(0, r * 0.2), r * 1.05, govde)

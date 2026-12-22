@@ -92,6 +92,12 @@ func oyun_ac(kisi: int, tohum: int = -1) -> void:
 	oyuncu_sayisi = kisi
 	dunya = Dunya.new()
 	dunya.kolay = kolay
+	if _args.has("oda"): # --oda: bütün planlar açık
+		for o: Dictionary in Veri.ODA:
+			dunya.kalici[o["id"]] = true
+	elif not _oto and not _args.has("tikla"):
+		for id: String in kayit.get("oda", []):
+			dunya.kalici[id] = true
 	dunya.kur(tohum if tohum >= 0 else randi() % 100000, kisi)
 	sahne.yazilar_acik = true
 	sahne.kur(dunya)
@@ -135,7 +141,19 @@ func _istek(eylem: String, veri: Variant) -> void:
 		"tekrar":
 			oyun_ac(oyuncu_sayisi)
 		"menu":
-			_menuye_don()
+			if mod == "oda":
+				mod = "menu"
+				arayuz.mod = "menu"
+			else:
+				_menuye_don()
+		"oda":
+			mod = "oda"
+			arayuz.mod = "oda"
+		"oda_al":
+			_oda_al(str(veri))
+		"sec_yapi":
+			if mod == "oyun":
+				_tek_atim[int(veri[0])]["sec_no"] = int(veri[1])
 		"patlat":
 			if mod == "oyun":
 				_tek_atim[0]["patlat"] = true
@@ -145,6 +163,17 @@ func _istek(eylem: String, veri: Variant) -> void:
 					if dunya.ocakta(dunya.oyuncular[i]["p"]):
 						_tek_atim[i]["yukselt"] = str(veri)
 						break
+
+
+func _oda_al(id: String) -> void:
+	var alinan: Array = kayit.get("oda", [])
+	for o: Dictionary in Veri.ODA:
+		if o["id"] == id and not id in alinan and int(kayit.get("koz", 0)) >= int(o["koz"]):
+			kayit["koz"] = int(kayit["koz"]) - int(o["koz"])
+			alinan.append(id)
+			kayit["oda"] = alinan
+			ses.cal("yukseldi")
+			_kaydet()
 
 
 # ---------------------------------------------------------------- girdi
@@ -196,6 +225,9 @@ func _tus_eylemi(k: int) -> void:
 		"menu":
 			if k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 				_istek("kisi", 1)
+		"oda":
+			if k == KEY_ESCAPE:
+				_istek("menu", null)
 		"oyun":
 			if k == KEY_ESCAPE:
 				mod = "duraklat"
@@ -247,7 +279,7 @@ func _girdiler() -> Array:
 	for i in oyuncu_sayisi:
 		var t := _takim(i)
 		var h := Vector2(float(_basili(t[1])) - float(_basili(t[0])), float(_basili(t[3])) - float(_basili(t[2])))
-		var g := {"hareket": h, "vur": _basili(t[4]), "sec": _tek_atim[i].get("sec", false), "kur": _tek_atim[i].get("kur", false),
+		var g := {"hareket": h, "vur": _basili(t[4]), "sec": _tek_atim[i].get("sec", false), "sec_no": _tek_atim[i].get("sec_no", -1), "kur": _tek_atim[i].get("kur", false),
 			"patlat": _tek_atim[i].get("patlat", false),
 			"yukselt": _tek_atim[i].get("yukselt", "")}
 		sonuc.append(g)
@@ -259,7 +291,7 @@ func _girdiler() -> Array:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
-	if mod == "menu":
+	if mod in ["menu", "oda"]:
 		dunya.adim(dt, [_menu_bot.girdi(dunya, 0, dt)])
 		for o: Dictionary in dunya.olaylar:
 			if o["tur"] in ["kazdi", "oldu", "kule"]:
@@ -293,7 +325,7 @@ func _process(dt: float) -> void:
 	sahne.guncelle(dt)
 	_sure_sahne += Time.get_ticks_usec() - t1
 	ses.surekli(dunya, dt, mod == "oyun")
-	ses.muzik(mod != "menu" and dunya.gece, dt)
+	ses.muzik(not mod in ["menu", "oda"] and dunya.gece, dt)
 
 
 func _olaylari_isle() -> void:
@@ -371,6 +403,20 @@ func _olaylari_isle() -> void:
 				ses.cal("kule", 1.0, -6.0)
 			"oldu":
 				ses.cal("oldu")
+			"matkap":
+				ses.cal("cevher" if o["verir"] in ["komur", "demir", "kristal"] else "kirildi", 0.8, -8.0)
+			"matkap_bitti":
+				ses.cal("tik", 0.7)
+				arayuz.bildir("Matkap durdu: 1 demir geri alındı.", Renk.SOLUK, 2.0)
+			"kapi_kirildi":
+				ses.cal("kirildi", 0.7)
+				arayuz.bildir("Kapı kemirildi!", Renk.KOTU, 2.0)
+			"yem_bitti":
+				ses.cal("kemirdi", 0.8, -4.0)
+			"asit":
+				ses.cal("fitil", 0.7)
+				if int(o["eriyen"]) > 0:
+					arayuz.bildir("Kabarcık patladı, yapılar eridi!", Renk.KOTU, 2.2)
 			"yol_acildi":
 				ses.cal("yol")
 				arayuz.bildir("Bir mağaraya yol açtın! Gece buradan gelirler.", Renk.GOZ, 4.0)
@@ -388,6 +434,8 @@ func _oyun_bitti() -> void:
 	kayit["en_iyi_gece"] = maxi(int(kayit.get("en_iyi_gece", 0)), atlatilan)
 	if dunya.kazandi:
 		kayit["zafer"] = int(kayit.get("zafer", 0)) + 1
+	arayuz.koz_kazanc = dunya.koz_kazanci()
+	kayit["koz"] = int(kayit.get("koz", 0)) + arayuz.koz_kazanc
 	_kaydet()
 
 
@@ -410,6 +458,8 @@ func _yukle() -> void:
 			var v: Variant = JSON.parse_string(f.get_as_text())
 			if v is Dictionary:
 				kayit = v
+	if not kayit.has("koz"): # eski oyuncular geçmiş başarıları için köz alır
+		kayit["koz"] = int(kayit.get("en_iyi_gece", 0)) + 3 * int(kayit.get("zafer", 0))
 	ses.acik = bool(kayit.get("ses", true))
 	ses.muzik_acik = bool(kayit.get("muzik", true))
 	arayuz.muzik_acik = ses.muzik_acik
@@ -424,6 +474,14 @@ func _yukle() -> void:
 func _otomatik_baslat() -> void:
 	ses.acik = false
 	var m: String = _args.get("mod", "oyun")
+	if m == "oda": # nöbetçi odası ekranı
+		kayit["koz"] = 9
+		kayit["oda"] = ["kapi", "tugla"]
+		arayuz.kayit = kayit
+		_istek("oda", null)
+		await _bekle(1.0)
+		_ekran_al()
+		return
 	if m == "menu":
 		await _bekle(float(_args.get("bekle", "2.0")))
 		_ekran_al()

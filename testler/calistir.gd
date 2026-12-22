@@ -23,6 +23,7 @@ func _init() -> void:
 	_barut()
 	_yaratiklar()
 	_yapilar()
+	_yeni_yapilar()
 	_dongu()
 	if OS.get_environment("HIZLI") != "1": # HIZLI=1: bot oyunları atlanır
 		_botlar()
@@ -387,6 +388,84 @@ func _dongu() -> void:
 	d3.oyuncular[0]["p"] = Vector2(3.5, 2.5)
 	_sur(d3, 0.5, [{}])
 	dogru(d3.bitti and not d3.kazandi, "ocak yıkılınca kaybedilir")
+
+
+func _yeni_yapilar() -> void:
+	var d := _yeni()
+	dogru(d.acik_yapilar.size() == 6 and not d.yapi_kur(0, "kapi"), "kilitli yapı kurulmaz")
+	var e := Dunya.new()
+	for o: Dictionary in Veri.ODA:
+		e.kalici[o["id"]] = true
+	e.kur(5, 1)
+	dogru(e.acik_yapilar.size() == 9 and e.ocak_can == 125.0 and int(e.canta["tas"]) == 5, "oda eşyaları nöbete taşınır")
+	_sur(e, 0.1, [{"sec_no": 7}])
+	dogru(int(e.oyuncular[0]["secili"]) == 7, "çubuğa dokununca yapı seçilir")
+	# Kapı: sürüngen geçemez, kemirgen kemirir, oyuncu geçer.
+	var m: Vector2i = e.harita.yuvalar[0]
+	var y := Veri.YUZEY + 9
+	_tunel(e, Vector2i(Veri.OCAK.x, Veri.YUZEY), Vector2i(Veri.OCAK.x, y))
+	_tunel(e, Vector2i(Veri.OCAK.x, y), Vector2i(m.x, y))
+	_tunel(e, Vector2i(m.x, y), m)
+	e.canta = {"tas": 20, "komur": 20, "demir": 20, "kristal": 0}
+	var kc := Vector2i(Veri.OCAK.x - 3, y)
+	e.oyuncular[0]["p"] = Dunya.merkez(kc)
+	dogru(e.yapi_kur(0, "kapi") and e.yapilar[kc]["tur"] == "kapi", "kapı kuruldu")
+	e._alanlari_hesapla()
+	dogru(e.acik_alan[Harita._i(kc.x - 1, y)] >= Dunya.SONSUZ, "kapı açık yolu keser")
+	var x0: float = e.oyuncular[0]["p"].x
+	_sur(e, 0.6, [{"hareket": Vector2.LEFT}])
+	dogru(e.oyuncular[0]["p"].x < x0 - 1.2, "oyuncu kapıdan geçer")
+	e.oyuncular[0]["p"] = Vector2(3.5, 2.5)
+	e.gece = true
+	e._yaratik_cikar("surungen", 0)
+	e.yaratiklar[0]["p"] = Dunya.merkez(kc + Vector2i(-2, 0))
+	_sur(e, 5.0, [{}])
+	dogru(e.yaratiklar.size() == 1 and e.yaratiklar[0]["p"].x < kc.x, "sürüngen kapıda kalır")
+	e.yaratiklar.clear()
+	e._yaratik_cikar("kemirgen", 0)
+	e.yaratiklar[0]["p"] = Dunya.merkez(kc + Vector2i(-1, 0))
+	var olay := _sur(e, 12.0, [{}])
+	dogru("kapi_kirildi" in olay and not e.yapilar.has(kc), "kemirgen kapıyı kemirir")
+	# Yem: yaratık durur, yem biter, yoluna devam eder.
+	e.yaratiklar.clear()
+	e._yaratik_cikar("surungen", 0)
+	e.yaratiklar[0]["p"] = Dunya.merkez(kc)
+	e.yapilar[kc + Vector2i(1, 0)] = {"tur": "yem", "omur": 3.0, "t": 0.0}
+	e.saat = 0.0
+	_sur(e, 2.5, [{}])
+	dogru(e.yaratiklar[0]["p"].x < kc.x + 2.0, "yaratık yemde durur")
+	olay = _sur(e, 3.0, [{}])
+	dogru("yem_bitti" in olay and (e.yaratiklar.is_empty() or e.yaratiklar[0]["p"].x > kc.x + 2.0), "yem bitince yürür")
+	# Matkap: baktığı yöne kazar, cevheri toplar.
+	var f := Dunya.new()
+	f.kalici = {"matkap": true}
+	f.kur(5, 1)
+	f.canta = {"tas": 0, "komur": 2, "demir": 3, "kristal": 0}
+	var mc := Vector2i(Veri.OCAK.x, Veri.YUZEY + 2)
+	for k in 12:
+		f.harita.koy(mc.x + 1 + k, mc.y, Veri.KOMUR)
+	f.oyuncular[0]["p"] = Dunya.merkez(mc)
+	f.oyuncular[0]["yon"] = Vector2.RIGHT
+	dogru(f.yapi_kur(0, "matkap"), "matkap kuruldu")
+	olay = _sur(f, 20.0, [{}])
+	dogru(int(f.canta["komur"]) == Veri.MATKAP_UZUN and "matkap_bitti" in olay and f.yapilar.is_empty(), "matkap kazdı ve durdu (%s)" % str(f.canta))
+	# Kabarcık: ölünce yakındaki yapıyı eritir.
+	var g := _yeni()
+	g.gece = true
+	var gc := Vector2i(Veri.OCAK.x, Veri.YUZEY + 2)
+	g.yapilar[gc] = {"tur": "kazik", "omur": 9, "t": 9.0}
+	g._yaratik_cikar("kabarcik", 0)
+	g.yaratiklar[0]["p"] = Dunya.merkez(gc)
+	g.yaratiklar[0]["can"] = 0.0
+	g.oyuncular[0]["p"] = Vector2(3.5, 2.5)
+	olay = _sur(g, 0.1, [{}])
+	dogru("asit" in olay and g.yapilar.is_empty(), "kabarcık yapıyı eritti")
+	var say := func(l: Array, t: String) -> int: return l.filter(func(q: Array) -> bool: return q[1] == t).size()
+	dogru(say.call(Dunya.dalga_listesi(3, 1, 3), "kabarcik") == 0 and say.call(Dunya.dalga_listesi(4, 1, 3), "kabarcik") == 1, "kabarcık 4. gece gelir")
+	g.gun = 6
+	g.kazandi = true
+	g.sayac["oldurulen"] = 31
+	dogru(g.koz_kazanci() == 11, "köz kazancı")
 
 
 func _botlar() -> void:

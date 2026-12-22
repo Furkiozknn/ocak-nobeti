@@ -60,6 +60,7 @@ const KEMIR_YOL := Color(1.0, 0.35, 0.3, 0.8)
 const KAZIK := Color(0.72, 0.72, 0.76)
 const FENER := Color(1.0, 0.8, 0.4)
 const KULE := Color(0.5, 0.52, 0.58)
+const ASIT := Color(0.72, 0.95, 0.25) # kabarcığın içi
 const KIVILCIM := Color(0.6, 0.95, 1.0)
 
 # Arayüz

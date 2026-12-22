@@ -15,6 +15,9 @@ var saat := 0.0 # evrenin içindeki süre (gündüz ya da gece başından beri)
 var t := 0.0 # toplam süre
 var ocak_can := Veri.OCAK_CAN
 var yukselt := {"kazma": 0, "silah": 0, "zirh": 0}
+var kalici: Dictionary = {} # nöbetçi odasında alınanlar (kur'dan önce verilir)
+var ocak_max := Veri.OCAK_CAN
+var acik_yapilar: Array = [] # kurulabilen yapılar (Veri.YAPILAR'ın açık olanları)
 var onarim := 0 # yapılan onarım sayısı (bedel artar)
 var bitti := false
 var kazandi := false
@@ -34,6 +37,11 @@ const SONSUZ := 1.0e9
 
 func kur(tohum: int, n: int) -> void:
 	harita.uret(tohum)
+	acik_yapilar = Veri.YAPILAR.filter(func(y: Dictionary) -> bool: return not y.get("kilit", false) or kalici.has(y["id"]))
+	if kalici.has("kiler"):
+		canta = {"tas": 5, "komur": 3, "demir": 1, "kristal": 0}
+	ocak_max = Veri.OCAK_CAN + (25.0 if kalici.has("tugla") else 0.0)
+	ocak_can = ocak_max
 	oyuncular = []
 	for i in n:
 		oyuncular.append({"p": Vector2(Veri.OCAK.x + 0.5 + (i - (n - 1) * 0.5) * 1.2, Veri.OCAK.y + 0.5), "yon": Vector2.DOWN,
@@ -120,7 +128,7 @@ func adim(dt: float, girdiler: Array) -> void:
 	if _gor_t <= 0.0:
 		_gor_t = 0.2
 		for o: Dictionary in oyuncular:
-			harita.gor(o["p"], 3.6)
+			harita.gor(o["p"], 5.2 if kalici.has("lamba") else 3.6)
 		for c: Vector2i in yapilar:
 			if yapilar[c]["tur"] == "fener":
 				harita.gor(merkez(c), Veri.FENER_R)
@@ -171,6 +179,7 @@ static func dalga_listesi(g: int, kisi: int, yuva: int) -> Array:
 	var kem: int = [2, 3, 4, 5, 6, 8][i]
 	var yar: int = [0, 0, 1, 2, 3, 4][i]
 	var dev := 1 if g >= Veri.GECE_SAYISI else 0
+	var kab: int = [0, 0, 0, 1, 2, 2][i]
 	if kisi == 1:
 		sur = int(ceil(sur * 0.75))
 		kem = int(ceil(kem * 0.75))
@@ -183,15 +192,20 @@ static func dalga_listesi(g: int, kisi: int, yuva: int) -> Array:
 	# Yarasalar sürüngenlerin arasına karışır.
 	for k in yar:
 		turler.insert(mini(turler.size(), kem + int((k + 0.5) * sur / yar) + k), "yarasa")
-	var liste: Array = []
+	# Kabarcıklar 4. geceden sonra bir sürüngenin yerini alır.
+	for k in kab:
+		var s := turler.rfind("surungen")
+		if s >= 0:
+			turler[s] = "kabarcik"
+	var sonuc: Array = []
 	var n := turler.size()
 	for k in n:
 		# Kemirgenler önce çıkar: yol açmaya vakit bulsunlar.
-		liste.append([2.0 + Veri.DOGUS_SPAWN * float(k) / maxf(1.0, n), turler[k], k % maxi(1, yuva)])
+		sonuc.append([2.0 + Veri.DOGUS_SPAWN * float(k) / maxf(1.0, n), turler[k], k % maxi(1, yuva)])
 	if dev > 0:
-		liste.append([12.0, "dev", 0])
-		liste.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	return liste
+		sonuc.append([12.0, "dev", 0])
+		sonuc.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return sonuc
 
 
 func _yaratik_cikar(tur: String, yuva: int) -> void:
@@ -238,11 +252,15 @@ func _oyuncu_adim(i: int, dt: float, g: Dictionary) -> void:
 		o["kazi_t"] = 0.0
 	if g.get("vur", false) and o["vurus_t"] <= 0.0:
 		_vur(i, o)
+	var dogrudan := int(g.get("sec_no", -1)) # yapı çubuğuna dokunuldu
+	if dogrudan >= 0 and dogrudan < acik_yapilar.size():
+		o["secili"] = dogrudan
+		olaylar.append({"tur": "sec", "i": i})
 	if g.get("sec", false):
-		o["secili"] = (int(o["secili"]) + 1) % Veri.YAPILAR.size()
+		o["secili"] = (int(o["secili"]) + 1) % acik_yapilar.size()
 		olaylar.append({"tur": "sec", "i": i})
 	if g.get("kur", false):
-		yapi_kur(i, Veri.YAPILAR[o["secili"]]["id"])
+		yapi_kur(i, acik_yapilar[o["secili"]]["id"])
 	if g.get("patlat", false):
 		patlat(i)
 	var yk: String = g.get("yukselt", "")
@@ -335,7 +353,7 @@ func _yarala(y: Dictionary, hasar: float, kaynak: Vector2) -> void:
 func yapi_kur(i: int, id: String) -> bool:
 	var o: Dictionary = oyuncular[i]
 	var bilgi: Dictionary = {}
-	for b: Dictionary in Veri.YAPILAR:
+	for b: Dictionary in acik_yapilar:
 		if b["id"] == id:
 			bilgi = b
 	if bilgi.is_empty():
@@ -355,6 +373,12 @@ func yapi_kur(i: int, id: String) -> bool:
 				yapilar.erase(c)
 			else:
 				yapilar[c] = {"tur": id, "omur": Veri.KAZIK_OMUR, "t": 0.0}
+				if id == "yem":
+					yapilar[c]["omur"] = Veri.YEM_OMUR
+				elif id == "matkap":
+					yapilar[c]["yon"] = Vector2i(o["yon"])
+					yapilar[c]["omur"] = Veri.MATKAP_UZUN
+					yapilar[c]["t"] = Veri.MATKAP_ARA
 			_alan_kirli = true
 			sayac["yapi"] += 1
 			olaylar.append({"tur": "kurdu", "id": id, "p": merkez(c), "i": i})
@@ -371,6 +395,8 @@ func _kurulabilir(c: Vector2i, id: String) -> bool:
 			return false
 		# Gövdesi hücreye taşan oyuncu ya da yaratık varsa dolgu konmaz (içine gömülmesin).
 		return _hucre_bos(c)
+	if id == "kapi" and (c.y < Veri.YUZEY or yaratiklar.any(func(y: Dictionary) -> bool: return hucre(y["p"]) == c)):
+		return false
 	return not yapilar.has(c)
 
 
@@ -382,7 +408,7 @@ func yukselt_al(i: int, id: String) -> bool:
 	if id == "onar" and gece:
 		olaylar.append({"tur": "gece_onarilmaz", "i": i})
 		return false
-	if id == "onar" and ocak_can >= Veri.OCAK_CAN:
+	if id == "onar" and ocak_can >= ocak_max:
 		return false
 	var bedel := yukseltme_bedeli(id)
 	if bedel.is_empty() or not karsilar(bedel):
@@ -390,7 +416,7 @@ func yukselt_al(i: int, id: String) -> bool:
 		return false
 	_harca(bedel)
 	if id == "onar":
-		ocak_can = minf(Veri.OCAK_CAN, ocak_can + 25.0)
+		ocak_can = minf(ocak_max, ocak_can + 25.0)
 		onarim += 1
 	else:
 		yukselt[id] = int(yukselt[id]) + 1
@@ -488,8 +514,34 @@ func _hucre_bos(c: Vector2i) -> bool:
 	return true
 
 
+## Matkap: yönündeki ilk katı hücreyi kazar. Kayaya, yapıya ya da mağaraya varınca biter (false).
+func _matkap_kaz(c: Vector2i, y: Dictionary) -> bool:
+	var h := c
+	for k in Veri.MATKAP_UZUN:
+		h += y["yon"] as Vector2i
+		if h.y < Veri.YUZEY or yapilar.has(h):
+			return false
+		if not harita.kati(h.x, h.y):
+			continue
+		if not harita.kazilabilir(h.x, h.y) or int(y["omur"]) <= 0:
+			return false
+		var karo := harita.al(h.x, h.y)
+		harita.koy(h.x, h.y, Veri.BOS)
+		harita.gor(merkez(h), 2.2)
+		sayac["kazilan"] += 1
+		y["omur"] = int(y["omur"]) - 1
+		var verir: String = Veri.KAZI_VERIR.get(karo, "")
+		if verir != "":
+			canta[verir] = int(canta[verir]) + 1
+		_alan_kirli = true
+		olaylar.append({"tur": "matkap", "p": merkez(h), "karo": karo, "verir": verir})
+		return true
+	return false
+
+
 func _yapilar_adim(dt: float) -> void:
 	var silinecek: Array = []
+	var biten: Array = []
 	for c: Vector2i in yapilar.keys():
 		if yapilar.has(c) and yapilar[c].has("fitil"):
 			yapilar[c]["fitil"] = float(yapilar[c]["fitil"]) - dt
@@ -519,16 +571,40 @@ func _yapilar_adim(dt: float) -> void:
 				_yarala(hedef, 1.0, merkez(c))
 				y["t"] = Veri.KULE_ARA
 				olaylar.append({"tur": "kule", "p": merkez(c), "hedef": hedef["p"]})
+		elif y["tur"] == "matkap" and y["t"] <= 0.0:
+			y["t"] = Veri.MATKAP_ARA
+			if not _matkap_kaz(c, y):
+				biten.append(c)
+	for c: Vector2i in biten:
+		yapilar.erase(c)
+		canta["demir"] = int(canta["demir"]) + 1 # biten matkabın demiri geri gelir
+		olaylar.append({"tur": "matkap_bitti", "p": merkez(c)})
 	for c: Vector2i in silinecek:
 		yapilar.erase(c)
 		olaylar.append({"tur": "kazik_kirildi", "p": merkez(c)})
+
+
+func _kapi_mi(c: Vector2i) -> bool:
+	return yapilar.has(c) and yapilar[c]["tur"] == "kapi"
+
+
+## Yanında durup yenecek yem var mı? Varsa yemden düşer.
+func _yem_ye(y: Dictionary, dt: float) -> bool:
+	for c: Vector2i in yapilar:
+		if yapilar[c]["tur"] == "yem" and merkez(c).distance_to(y["p"]) < Veri.YEM_R:
+			yapilar[c]["omur"] = float(yapilar[c]["omur"]) - dt * (3.0 if y["tur"] == "dev" else 1.0)
+			if float(yapilar[c]["omur"]) <= 0.0:
+				yapilar.erase(c)
+				olaylar.append({"tur": "yem_bitti", "p": merkez(c)})
+			return true
+	return false
 
 
 func _yaratik_carpar(y: Dictionary, p: Vector2) -> bool:
 	var r: float = float(Veri.YARATIK[y["tur"]]["r"]) * 0.8
 	for q: Vector2 in [p + Vector2(-r, -r), p + Vector2(r, -r), p + Vector2(-r, r), p + Vector2(r, r)]:
 		var c := hucre(q)
-		if harita.kati(c.x, c.y):
+		if harita.kati(c.x, c.y) or _kapi_mi(c):
 			return true
 	return false
 
@@ -574,6 +650,8 @@ func _yaratiklar_adim(dt: float) -> void:
 					olaylar.append({"tur": "bayildi", "i": i, "p": o["p"]})
 		if simdi >= SONSUZ:
 			continue # yol yok: mağarada bekler
+		if _yem_ye(y, dt):
+			continue
 		# Komşu hücrelerden alanı en düşük olana git.
 		var en := simdi
 		var sonraki := c
@@ -591,7 +669,8 @@ func _yaratiklar_adim(dt: float) -> void:
 			# Hücre ortasına yürü (ocak hücresi de bu durumda).
 			y["p"] = (y["p"] as Vector2).move_toward(merkez(c), hiz * dt)
 			continue
-		if harita.kati(sonraki.x, sonraki.y):
+		var kapi := _kapi_mi(sonraki)
+		if harita.kati(sonraki.x, sonraki.y) or kapi:
 			# Kemirir: önce hücre ortasına gel, sonra komşuyu kemir.
 			y["p"] = (y["p"] as Vector2).move_toward(merkez(c), hiz * dt)
 			if y["kemir_hucre"] != sonraki:
@@ -599,9 +678,12 @@ func _yaratiklar_adim(dt: float) -> void:
 				y["kemir_t"] = 0.0
 			y["kemir_t"] = float(y["kemir_t"]) + dt
 			var k := harita.al(sonraki.x, sonraki.y)
-			var sure: float = Veri.KEMIR_SURE.get(k, 99.0) * (0.6 if y["tur"] == "dev" else 1.0)
+			var sure: float = (Veri.KAPI_KEMIR if kapi else float(Veri.KEMIR_SURE.get(k, 99.0))) * (0.6 if y["tur"] == "dev" else 1.0)
 			if y["kemir_t"] >= sure:
 				harita.koy(sonraki.x, sonraki.y, Veri.BOS)
+				if kapi:
+					yapilar.erase(sonraki)
+					olaylar.append({"tur": "kapi_kirildi", "p": merkez(sonraki)})
 				y["kemir_t"] = 0.0
 				_alan_kirli = true
 				olaylar.append({"tur": "kemirdi", "p": merkez(sonraki), "karo": k})
@@ -620,7 +702,29 @@ func _yaratiklar_adim(dt: float) -> void:
 			yaratiklar.erase(y)
 			if float(y["can"]) <= 0.0 and (y["p"] as Vector2).distance_to(ocak_merkez()) >= 0.7:
 				sayac["oldurulen"] += 1
+				if y["tur"] == "kabarcik":
+					_kabarcik_patla(y["p"])
 				olaylar.append({"tur": "oldu", "p": y["p"], "yaratik": y["tur"]})
+
+
+## Kabarcık ölünce asit saçar: yakınındaki yapılar erir (fıçı varsa tutuşur).
+func _kabarcik_patla(p: Vector2) -> void:
+	var eriyen := 0
+	for c: Vector2i in yapilar.keys():
+		if merkez(c).distance_to(p) < Veri.KABARCIK_R:
+			if yapilar[c]["tur"] == "barut":
+				yapilar[c]["fitil"] = 0.15
+			else:
+				yapilar.erase(c)
+				eriyen += 1
+	if eriyen > 0:
+		_alan_kirli = true
+	olaylar.append({"tur": "asit", "p": p, "eriyen": eriyen})
+
+
+## Nöbet sonunda kazanılan köz: gece başına 1, 15 yaratık başına 1, zaferde 3 fazla.
+func koz_kazanci() -> int:
+	return (gun if kazandi else gun - 1) + int(sayac["oldurulen"]) / 15 + (3 if kazandi else 0)
 
 
 func _alan(alan: PackedFloat32Array, c: Vector2i) -> float:
@@ -652,13 +756,17 @@ func _alanlari_hesapla() -> void:
 	var bas := 0
 	var son := 1
 	acik_alan[o] = 0.0
+	var kapilar := {}
+	for h: Vector2i in yapilar:
+		if yapilar[h]["tur"] == "kapi":
+			kapilar[Harita._i(h.x, h.y)] = true
 	while bas < son:
 		var c := kuyruk[bas]
 		bas += 1
 		var d := acik_alan[c] + 1.0
 		for k: int in komsu:
 			var m := c + k
-			if m >= alt_sinir and karo[m] == Veri.BOS and acik_alan[m] >= SONSUZ:
+			if m >= alt_sinir and karo[m] == Veri.BOS and acik_alan[m] >= SONSUZ and not kapilar.has(m):
 				acik_alan[m] = d
 				kuyruk[son] = m
 				son += 1
@@ -692,6 +800,8 @@ func _alanlari_hesapla() -> void:
 				var b := tablo[karo[m]]
 				if b == 0:
 					continue
+				if kapilar.has(m):
+					b = 10 + int(Veri.KAPI_KEMIR * 11.0)
 				var nd := simdi + b
 				if nd < kd[m]:
 					kd[m] = nd

@@ -39,6 +39,24 @@ const YAPILAR := [
 	{"id": "fener", "ad": "Fener", "gerek": {"komur": 2}, "not": "Aydınlatır, yaratık yavaşlar"},
 	{"id": "kule", "ad": "Kıvılcım kulesi", "gerek": {"demir": 3, "komur": 2}, "not": "Yakındakine ateş eder"},
 	{"id": "barut", "ad": "Barut fıçısı", "gerek": {"komur": 3, "tas": 1}, "not": "Yaratık yanındayken patlat: tünel çöker"},
+	{"id": "kapi", "ad": "Kapı", "gerek": {"tas": 2, "demir": 2}, "not": "Sen geçersin, yaratık geçemez; kemirgen kemirir", "kilit": true},
+	{"id": "yem", "ad": "Yem", "gerek": {"tas": 1, "komur": 2}, "not": "Üstünden geçen yaratık durup yer", "kilit": true},
+	{"id": "matkap", "ad": "Matkap", "gerek": {"demir": 3, "komur": 2}, "not": "Baktığın yöne kendi kazar, cevheri toplar", "kilit": true},
+]
+const KAPI_KEMIR := 5.0 # kapının kemirilme süresi (dev daha hızlı)
+const YEM_OMUR := 16.0 # yemin yaratık-saniyesi: 4 yaratığı 4 sn oyalar
+const YEM_R := 0.75
+const MATKAP_ARA := 1.6
+const MATKAP_UZUN := 9 # en çok bu kadar hücre kazar
+
+# Nöbetçi odası: köz her nöbetin sonunda kazanılır, alınanlar bütün nöbetlerde kalır.
+const ODA := [
+	{"id": "kapi", "ad": "Kapı planı", "koz": 4, "not": "Yeni yapı: sen geçersin, yaratık geçemez"},
+	{"id": "yem", "ad": "Yem tarifi", "koz": 5, "not": "Yeni yapı: yaratıklar durup yer, vurmaya vakit kalır"},
+	{"id": "matkap", "ad": "Matkap planı", "koz": 7, "not": "Yeni yapı: baktığın yöne kendi kazar"},
+	{"id": "kiler", "ad": "Kiler", "koz": 3, "not": "Her nöbete 5 taş, 3 kömür, 1 demirle başlarsın"},
+	{"id": "tugla", "ad": "Ateş tuğlası", "koz": 6, "not": "Ocağın canı 100 yerine 125"},
+	{"id": "lamba", "ad": "Uzun fitil", "koz": 4, "not": "Baret fenerin daha uzağı aydınlatır"},
 ]
 const KAZIK_HASAR := 1.0
 const KAZIK_ARA := 0.5
@@ -67,8 +85,11 @@ const YARATIK := {
 	"kemirgen": {"can": 5.0, "hiz": 1.2, "hasar": 15.0, "kemirir": true, "r": 0.32},
 	"dev": {"can": 40.0, "hiz": 0.75, "hasar": 40.0, "kemirir": true, "r": 0.45},
 	# Yarasa: açık tünelden uçar, kazığın üstünden geçer; fener ışığında çok yavaşlar.
+	# Kabarcık: ağır yürür, ölünce patlar ve yakınındaki yapıları eritir. Uzakta indir.
+	"kabarcik": {"can": 6.0, "hiz": 1.0, "hasar": 18.0, "kemirir": false, "r": 0.36},
 	"yarasa": {"can": 2.0, "hiz": 3.0, "hasar": 8.0, "kemirir": false, "r": 0.25, "ucar": true, "fener": 0.3},
 }
+const KABARCIK_R := 1.7
 const OYUNCU_HASAR_ARA := 0.8
 const SILAH_ARTIS := 0.6 # kürek düzeyi başına vuruş gücü artışı
 const ZIRH_AZALT := 0.15 # ocak zırhı düzeyi başına hasar azalması

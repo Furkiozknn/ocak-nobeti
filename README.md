@@ -8,7 +8,7 @@ Tek kişi ya da aynı klavyede iki kişi (biri kazıcı, biri bekçi).
 A side-view dig-and-defend game for the browser: mine stone, coal, iron and crystal by day, then hold
 the hearth through the night. The twist: every tunnel you dig becomes a road for the creatures, and the
 game draws that road on screen before nightfall. Fill tunnels, plant spikes and towers on the path, and
-survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; the game text is in Turkish.
+survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; Turkish and English.
 
 **Oyna / Play:** https://furkiozknn.github.io/ocak-nobeti/ · [itch.io](https://furkiozknn.itch.io/ocak-nobeti)
 
@@ -32,6 +32,11 @@ survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; th
 | Fener | 2 kömür | Aydınlatır, yaratık yavaşlar |
 | Kıvılcım kulesi | 3 demir, 2 kömür | Yakındakine ateş eder |
 | Barut fıçısı | 3 kömür, 1 taş | Yaratıklar yanından geçerken patlatırsın: yakındakileri vurur, tüneli çökertir, yakındaki fıçıları da tutuşturur |
+| Kapı (közle açılır) | 2 taş, 2 demir | Sen geçersin, yaratık geçemez; kemirgen kemirir |
+| Yem (közle açılır) | 1 taş, 2 kömür | Yaratıklar durup yer |
+| Matkap (közle açılır) | 3 demir, 2 kömür | Baktığın yöne kendi kazar |
+
+Her oyun köz bırakır; menüdeki Nöbetçi odasında kalıcı yapı planları ve başlangıç kolaylıkları alınır.
 
 Patlama sana da zarar verir. Çöken tünel sabah yeniden kazılır.
 
@@ -72,12 +77,13 @@ Görseller ve ses efektleri kodla üretilir. Müzik: Abstraction (Tallbeard Stud
 
 ## Bilinen eksikler
 
-Prototip. Tuş atama ve oyun kolu desteği yok. İçerik az: 4 yaratık, 6 yapı.
+Prototip. Tuş atama ve oyun kolu desteği yok. İçerik az: 5 yaratık, 9 yapı.
 Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle denenmedi. Telefonda ekran tuşları var; yalnız telefon benzetiminde denendi.
 
 ## Sürüm
 
+- `v0.6.0`: Nöbetçi odası: geceler ve yenilen yaratıklar köz bırakır, közle kalıcı kolaylıklar ve üç yeni yapı (kapı, yem, matkap) açılır. Yeni yaratık kabarcık ölünce yakındaki yapıları eritir. Yapı çubuğuna tıklanabilir.
 - `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
