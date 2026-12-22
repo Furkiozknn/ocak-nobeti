@@ -2,9 +2,12 @@ extends Node2D
 ## Dünya çizimi: yandan kesit. Görülmemiş yer simsiyah; görülen yer ışık kaynaklarına göre aydınlanır.
 ## Akşamüstü ve gece, yaratıkların ocağa gideceği yol turkuaz (açık tünel) ve kızıl (kemirilecek) çizilir.
 
+const Kayit = preload("res://gorunum/kayit.gd")      # tek çizimde toplama
 const H := Veri.HUCRE
 const GOK := 7 # haritanın üstünde çizilen gökyüzü satırı
 
+var _k: Kayit
+var _parca_ag := {}              # parça no -> hazır ağ
 var dunya: Dunya
 var kamera: Camera2D
 var sabit_zoom := 0.0
@@ -385,17 +388,20 @@ func _draw() -> void:
 	var ekran := get_viewport_rect().size
 	var yari := ekran / kamera.zoom.x * 0.5
 	var merkez := kamera.position + kamera.offset
-	draw_rect(Rect2(merkez - yari - Vector2(40, 40), yari * 2.0 + Vector2(80, 80)), Renk.KARA)
+	_k = Kayit.new(self)
+	_k.draw_rect(Rect2(merkez - yari - Vector2(40, 40), yari * 2.0 + Vector2(80, 80)), Renk.KARA)
 	var x0 := maxi(0, int(floor((merkez.x - yari.x) / H)))
 	var x1 := mini(Veri.EN - 1, int(floor((merkez.x + yari.x) / H)))
 	var y0 := int(floor((merkez.y - yari.y) / H))
 	_gok(x0, x1, y0, gun_isigi())
+	_k.bas(self)
 
 
 ## Karo parçası: tam aydınlıkta çizilir, ışığı üstteki çarpma katmanı verir. Yalnız değişince yeniden çizilir.
-func _parca_ciz(c: Node2D, k: int) -> void:
+func _parca_ciz(dugum: Node2D, k: int) -> void:
 	if dunya == null:
 		return
+	var c := Kayit.new()
 	var h := dunya.harita
 	for y in range(k * PARCA_SATIR, mini(Veri.BOY, (k + 1) * PARCA_SATIR)):
 		for x in Veri.EN:
@@ -423,9 +429,11 @@ func _parca_ciz(c: Node2D, k: int) -> void:
 				c.draw_rect(Rect2(r.position + Vector2(H - 2, 0), Vector2(2, H)), Color(0, 0, 0, 0.3))
 			if y == 3 and not h.kati(x, 2):
 				c.draw_rect(Rect2(r.position + Vector2(0, -2), Vector2(H, 6)), Renk.CIMEN)
+	_parca_ag[k] = c.ag()
+	dugum.draw_mesh(_parca_ag[k], null)
 
 
-func _karo(c: CanvasItem, r: Rect2, k: int, ton: int) -> void:
+func _karo(c, r: Rect2, k: int, ton: int) -> void:
 	var p := r.position
 	match k:
 		Veri.TOPRAK:
@@ -483,7 +491,7 @@ func _karo(c: CanvasItem, r: Rect2, k: int, ton: int) -> void:
 func _nesne_ciz() -> void:
 	if dunya == null:
 		return
-	var c := _nesne
+	var c := Kayit.new(_nesne)
 	_ocak_ciz(c, false)
 	_yapilar_ciz(c, false)
 	_kazi_catlak(c)
@@ -494,13 +502,14 @@ func _nesne_ciz() -> void:
 			yaratik_ciz(c, p * H, y["tur"], 1.0, 1.0, float(y["vurulma_t"]) > 0.0, zaman, bool(y["yavas"]), "govde")
 	for i in dunya.oyuncular.size():
 		_oyuncu(c, i)
+	c.bas(_nesne)
 
 
 ## Karanlıkta da görünenler: gözler, ateş, fener ışıması, gece yolu, efektler ve yazılar.
 func _parlak_ciz() -> void:
 	if dunya == null:
 		return
-	var c := _parlak
+	var c := Kayit.new(_parlak)
 	_yuvalar_ciz(c)
 	if dunya.gece or dunya.kalan_sure() < 25.0:
 		_yollar(c)
@@ -552,6 +561,7 @@ func _parlak_ciz() -> void:
 			var gen := _font.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb).x
 			c.draw_string_outline(_font, px + Vector2(-gen * 0.5, -24), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, 4, Renk.MUREKKEP)
 			c.draw_string(_font, px + Vector2(-gen * 0.5, -24), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, fb, Renk.OYUNCU[i])
+	c.bas(_parlak)
 
 
 func _gok(x0: int, x1: int, y0: int, gun: float) -> void:
@@ -568,7 +578,7 @@ func _gok(x0: int, x1: int, y0: int, gun: float) -> void:
 		aksam = clampf((dunya.saat - (Veri.GECE - 6.0)) / 6.0, 0.0, 1.0) * 0.7
 	var g_ust := Renk.GECE_UST.lerp(Renk.GUN_UST, gun).lerp(Renk.AKSAM_UST, aksam * 0.6)
 	var g_alt := Renk.GECE_ALT.lerp(Renk.GUN_ALT, gun).lerp(Renk.AKSAM_ALT, aksam * 0.8)
-	draw_polygon(PackedVector2Array([Vector2(sol, ust), Vector2(sag, ust), Vector2(sag, alt), Vector2(sol, alt)]),
+	_k.draw_polygon(PackedVector2Array([Vector2(sol, ust), Vector2(sag, ust), Vector2(sag, alt), Vector2(sol, alt)]),
 		PackedColorArray([g_ust, g_ust, g_alt, g_alt]))
 	if gun < 0.6:
 		var a := 1.0 - gun / 0.6
@@ -576,12 +586,12 @@ func _gok(x0: int, x1: int, y0: int, gun: float) -> void:
 			var sx := float((k * 7919) % (Veri.EN * 32)) / 32.0 * H
 			var sy := -GOK * H + float((k * 104729) % 180)
 			var kirp := 0.6 + 0.4 * sin(zaman * 2.0 + k)
-			draw_rect(Rect2(sx, sy, 2, 2), Color(1, 1, 1, a * kirp * 0.8))
-		draw_circle(Vector2(30.0 * H, -5.0 * H), 18.0, Color(0.92, 0.94, 1.0, a))
-		draw_circle(Vector2(30.0 * H + 7, -5.0 * H - 4), 15.0, Color(g_ust, a))
+			_k.draw_rect(Rect2(sx, sy, 2, 2), Color(1, 1, 1, a * kirp * 0.8))
+		_k.draw_circle(Vector2(30.0 * H, -5.0 * H), 18.0, Color(0.92, 0.94, 1.0, a))
+		_k.draw_circle(Vector2(30.0 * H + 7, -5.0 * H - 4), 15.0, Color(g_ust, a))
 	else:
 		var gy := lerpf(-1.5, -5.5, clampf(gun, 0.0, 1.0)) * H
-		draw_circle(Vector2(9.0 * H, gy), 26.0, Color(1.0, 0.85, 0.55, 0.9))
+		_k.draw_circle(Vector2(9.0 * H, gy), 26.0, Color(1.0, 0.85, 0.55, 0.9))
 	var dag := PackedVector2Array()
 	var renk := Renk.DAG.lerp(g_alt, 0.25 * gun)
 	dag.append(Vector2(sol, alt))
@@ -591,11 +601,11 @@ func _gok(x0: int, x1: int, y0: int, gun: float) -> void:
 		dag.append(Vector2(x, yy))
 		x += 16.0
 	dag.append(Vector2(sag + 8.0, alt))
-	draw_colored_polygon(dag, renk)
-	draw_rect(Rect2(sol, 2.0 * H + H * 0.82, sag - sol, H * 0.18), Renk.YUZEY.darkened(1.0 - lerpf(0.45, 1.0, gun)))
+	_k.draw_colored_polygon(dag, renk)
+	_k.draw_rect(Rect2(sol, 2.0 * H + H * 0.82, sag - sol, H * 0.18), Renk.YUZEY.darkened(1.0 - lerpf(0.45, 1.0, gun)))
 
 
-func _yuvalar_ciz(c: CanvasItem) -> void:
+func _yuvalar_ciz(c) -> void:
 	if dunya.gece:
 		return
 	for m: Vector2i in dunya.harita.yuvalar:
@@ -631,7 +641,7 @@ func yol_izle(alan: PackedFloat32Array, bas: Vector2i) -> Array:
 	return yol
 
 
-func _yollar(c: CanvasItem) -> void:
+func _yollar(c) -> void:
 	if _yol_surum != dunya.alan_surum:
 		_yol_surum = dunya.alan_surum
 		_yol_onbellek = []
@@ -650,7 +660,7 @@ func _yollar(c: CanvasItem) -> void:
 					c.draw_rect(Rect2(Vector2(h) * H, Vector2(H, H)).grow(-6), Color(Renk.KEMIR_YOL, 0.35 * nabiz), false, 2.0)
 
 
-func _kesik_yol(c: CanvasItem, yol: Array, renk: Color, kal: float) -> void:
+func _kesik_yol(c, yol: Array, renk: Color, kal: float) -> void:
 	if yol.size() < 2:
 		return
 	var kayma := fmod(zaman * 40.0, 16.0)
@@ -670,7 +680,7 @@ func _kesik_yol(c: CanvasItem, yol: Array, renk: Color, kal: float) -> void:
 
 
 ## parlak: false ise gövde (ışıkla kararır), true ise ateş ve ışıma.
-func _ocak_ciz(c: CanvasItem, parlak: bool) -> void:
+func _ocak_ciz(c, parlak: bool) -> void:
 	var m := dunya.ocak_merkez() * H
 	var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
 	var parla := 0.85 + 0.15 * sin(zaman * 9.0) * sin(zaman * 5.3)
@@ -706,7 +716,7 @@ func _ocak_ciz(c: CanvasItem, parlak: bool) -> void:
 		c.draw_line(g.position + Vector2(36, 4), g.position + Vector2(26, 20), Renk.MUREKKEP, 2.0)
 
 
-func _yapilar_ciz(c: CanvasItem, parlak: bool) -> void:
+func _yapilar_ciz(c, parlak: bool) -> void:
 	var hedef := dunya.hedef_fici() if parlak else Vector2i(-1, -1)
 	for h: Vector2i in dunya.yapilar:
 		if not dunya.harita.gordu(h.x, h.y) and h.y > 3:
@@ -799,7 +809,7 @@ func _yapilar_ciz(c: CanvasItem, parlak: bool) -> void:
 					c.draw_circle(top, 6.0, Renk.MUREKKEP)
 
 
-func _kazi_catlak(c: CanvasItem) -> void:
+func _kazi_catlak(c) -> void:
 	for o: Dictionary in dunya.oyuncular:
 		var h: Vector2i = o["kazi_hucre"]
 		if h.x < 0 or float(o["kazi_t"]) <= 0.0:
@@ -816,7 +826,7 @@ func _kazi_catlak(c: CanvasItem) -> void:
 		_catlak(c, h, float(y["kemir_t"]) / sure, Color(Renk.KOTU, 0.8))
 
 
-func _catlak(c: CanvasItem, h: Vector2i, oran: float, renk: Color) -> void:
+func _catlak(c, h: Vector2i, oran: float, renk: Color) -> void:
 	var m := Vector2(h) * H + Vector2(H, H) * 0.5
 	var kollar := [Vector2(-12, -10), Vector2(11, -12), Vector2(13, 9), Vector2(-10, 12), Vector2(0, -14), Vector2(-14, 2)]
 	var n := int(ceil(clampf(oran, 0.0, 1.0) * kollar.size()))
@@ -828,7 +838,7 @@ func _catlak(c: CanvasItem, h: Vector2i, oran: float, renk: Color) -> void:
 
 ## Yaratık çizimi (ikonda ve menüde de kullanılır). l: aydınlık (0 = yalnız gözler).
 ## parca: "hepsi", "govde" ya da "goz" (oyunda gövde ışık katmanının altında, gözler üstünde çizilir).
-static func yaratik_ciz(n: CanvasItem, px: Vector2, tur: String, olcek: float, l: float, flas: bool, t: float, yavas := false, parca := "hepsi") -> void:
+static func yaratik_ciz(n, px: Vector2, tur: String, olcek: float, l: float, flas: bool, t: float, yavas := false, parca := "hepsi") -> void:
 	var r: float = float(Veri.YARATIK[tur]["r"]) * H * olcek
 	var govde := Renk.YARATIK.lerp(Renk.YARATIK_KENAR, clampf(l, 0.0, 1.0) * 0.6)
 	if flas:
@@ -899,7 +909,7 @@ static func yaratik_ciz(n: CanvasItem, px: Vector2, tur: String, olcek: float, l
 		n.draw_arc(px, r + 4.0, 0.0, TAU, 16, Color(Renk.FENER, 0.5), 1.5)
 
 
-func _oyuncu(c: CanvasItem, i: int) -> void:
+func _oyuncu(c, i: int) -> void:
 	var o: Dictionary = dunya.oyuncular[i]
 	var px := (o["p"] as Vector2) * H
 	var baygin: bool = o["baygin_t"] > 0.0
@@ -916,7 +926,7 @@ func _oyuncu(c: CanvasItem, i: int) -> void:
 
 
 ## Madenci çizimi. kazma: kazmanın açısı (radyan, 0 = önde yatay).
-static func oyuncu_ciz(n: CanvasItem, px: Vector2, i: int, olcek: float, yon: Vector2, kazma: float, baygin: bool, yara: bool, t: float) -> void:
+static func oyuncu_ciz(n, px: Vector2, i: int, olcek: float, yon: Vector2, kazma: float, baygin: bool, yara: bool, t: float) -> void:
 	var s := olcek
 	var baret: Color = Renk.OYUNCU[i]
 	var tulum := Renk.TULUM if not yara else Renk.KOTU

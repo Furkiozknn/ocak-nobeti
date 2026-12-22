@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.6.3 (22.12.2026: barut fıçısı, yeni müzik).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.6.4 (22.12.2026: barut fıçısı, yeni müzik).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -117,3 +117,6 @@
 
 ## v0.6.3 (22.12.2026)
 - İngilizce kazanma başlığı panele sığıyor.
+
+## v0.6.4 (22.12.2026)
+- Tablette akıcılık: yapılar, yaratıklar, gökyüzü ve toprak toplu çiziliyor. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.

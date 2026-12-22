@@ -2,6 +2,7 @@ extends Control
 ## Arayüz: menü, oyun içi gösterge (gün/gece, ocak canı, çanta, yapı çubuğu, sıradaki ipucu),
 ## ocak yükseltme paneli, duraklatma, oyun sonu. Fare tıklaması event.position ile çözülür.
 
+const Kayit = preload("res://gorunum/kayit.gd")      # tek çizimde toplama
 signal istek(eylem: String, veri: Variant)
 
 var koz_kazanc := 0 # biten nöbetten kazanılan
@@ -135,19 +136,21 @@ static func sure_yazi(t: float) -> String:
 
 ## Küçük kaynak simgesi.
 func _kaynak_simge(m: Vector2, tur: String, r: float) -> void:
+	var _k := Kayit.new(self)
 	var c: Color = Renk.CANTA[tur]
 	match tur:
 		"tas":
-			draw_colored_polygon(PackedVector2Array([m + Vector2(-r, r * 0.6), m + Vector2(-r * 0.6, -r * 0.6), m + Vector2(r * 0.5, -r * 0.8), m + Vector2(r, r * 0.5)]), c)
+			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(-r, r * 0.6), m + Vector2(-r * 0.6, -r * 0.6), m + Vector2(r * 0.5, -r * 0.8), m + Vector2(r, r * 0.5)]), c)
 		"komur":
-			draw_colored_polygon(PackedVector2Array([m + Vector2(-r, r * 0.3), m + Vector2(-r * 0.3, -r), m + Vector2(r, -r * 0.2), m + Vector2(r * 0.4, r)]), c)
-			draw_line(m + Vector2(-r * 0.3, -r * 0.5), m + Vector2(r * 0.4, -r * 0.2), Renk.KOMUR_PARLAK, 2.0)
+			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(-r, r * 0.3), m + Vector2(-r * 0.3, -r), m + Vector2(r, -r * 0.2), m + Vector2(r * 0.4, r)]), c)
+			_k.draw_line(m + Vector2(-r * 0.3, -r * 0.5), m + Vector2(r * 0.4, -r * 0.2), Renk.KOMUR_PARLAK, 2.0)
 		"demir":
-			draw_rect(Rect2(m - Vector2(r, r * 0.55), Vector2(r * 2.0, r * 1.1)), c)
-			draw_rect(Rect2(m - Vector2(r * 0.6, r * 0.55), Vector2(r * 1.2, r * 0.3)), c.lightened(0.35))
+			_k.draw_rect(Rect2(m - Vector2(r, r * 0.55), Vector2(r * 2.0, r * 1.1)), c)
+			_k.draw_rect(Rect2(m - Vector2(r * 0.6, r * 0.55), Vector2(r * 1.2, r * 0.3)), c.lightened(0.35))
 		"kristal":
-			draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r * 1.2), m + Vector2(r * 0.7, 0), m + Vector2(0, r * 1.1), m + Vector2(-r * 0.7, 0)]), c)
-	draw_arc(m, r * 1.25, 0.0, TAU, 16, Color(Renk.MUREKKEP, 0.0), 1.0)
+			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r * 1.2), m + Vector2(r * 0.7, 0), m + Vector2(0, r * 1.1), m + Vector2(-r * 0.7, 0)]), c)
+	_k.draw_arc(m, r * 1.25, 0.0, TAU, 16, Color(Renk.MUREKKEP, 0.0), 1.0)
+	_k.bas(self)
 
 
 func _bedel_yaz(p: Vector2, bedel: Dictionary, boy: int, ara := 44.0) -> void:
@@ -200,10 +203,12 @@ func _menu(e: Vector2) -> void:
 	_yazi(Vector2(0, m.y + 52), "Gündüz kaz, gece ocağı koru. Kazdığın her tünel, gece onların yolu.", 23, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 6)
 	# Başlığın altında madenci ve turkuaz gözler.
 	var sahne_s: GDScript = preload("res://gorunum/sahne.gd")
-	sahne_s.oyuncu_ciz(self, m + Vector2(-60, 108), 0, 2.2, Vector2.RIGHT, sin(zaman * 6.0) * 0.6, false, false, zaman)
-	sahne_s.yaratik_ciz(self, m + Vector2(80, 116), "kemirgen", 2.0, 0.0, false, zaman)
-	sahne_s.yaratik_ciz(self, m + Vector2(140, 104), "surungen", 1.6, 0.0, false, zaman)
-	sahne_s.yaratik_ciz(self, m + Vector2(215, 96), "yarasa", 2.2, 1.0, false, zaman)
+	var kc := Kayit.new()
+	sahne_s.oyuncu_ciz(kc, m + Vector2(-60, 108), 0, 2.2, Vector2.RIGHT, sin(zaman * 6.0) * 0.6, false, false, zaman)
+	sahne_s.yaratik_ciz(kc, m + Vector2(80, 116), "kemirgen", 2.0, 0.0, false, zaman)
+	sahne_s.yaratik_ciz(kc, m + Vector2(140, 104), "surungen", 1.6, 0.0, false, zaman)
+	sahne_s.yaratik_ciz(kc, m + Vector2(215, 96), "yarasa", 2.2, 1.0, false, zaman)
+	kc.bas(self)
 	var g := 360.0
 	var y := m.y + 168
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y, g, 54), "Tek kişi", "kisi", 1, 28, true)
@@ -392,47 +397,49 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 
 
 func _yapi_simge(m: Vector2, id: String) -> void:
+	var _k := Kayit.new(self)
 	match id:
 		"dolgu":
-			draw_rect(Rect2(m - Vector2(11, 11), Vector2(22, 22)), Renk.DOLGU)
-			draw_line(m + Vector2(-11, -3), m + Vector2(11, -3), Renk.DOLGU_DERZ, 2.0)
-			draw_line(m + Vector2(-11, 5), m + Vector2(11, 5), Renk.DOLGU_DERZ, 2.0)
-			draw_line(m + Vector2(0, -11), m + Vector2(0, -3), Renk.DOLGU_DERZ, 2.0)
+			_k.draw_rect(Rect2(m - Vector2(11, 11), Vector2(22, 22)), Renk.DOLGU)
+			_k.draw_line(m + Vector2(-11, -3), m + Vector2(11, -3), Renk.DOLGU_DERZ, 2.0)
+			_k.draw_line(m + Vector2(-11, 5), m + Vector2(11, 5), Renk.DOLGU_DERZ, 2.0)
+			_k.draw_line(m + Vector2(0, -11), m + Vector2(0, -3), Renk.DOLGU_DERZ, 2.0)
 		"duvar":
-			draw_rect(Rect2(m - Vector2(11, 11), Vector2(22, 22)), Renk.DUVAR)
-			draw_line(m + Vector2(-11, -1), m + Vector2(11, -1), Renk.DUVAR_DERZ, 2.0)
-			draw_line(m + Vector2(0, -11), m + Vector2(0, -1), Renk.DUVAR_DERZ, 2.0)
-			draw_rect(Rect2(m + Vector2(-11, -8), Vector2(22, 2)), Renk.DEMIR)
-			draw_rect(Rect2(m + Vector2(-11, 5), Vector2(22, 2)), Renk.DEMIR)
+			_k.draw_rect(Rect2(m - Vector2(11, 11), Vector2(22, 22)), Renk.DUVAR)
+			_k.draw_line(m + Vector2(-11, -1), m + Vector2(11, -1), Renk.DUVAR_DERZ, 2.0)
+			_k.draw_line(m + Vector2(0, -11), m + Vector2(0, -1), Renk.DUVAR_DERZ, 2.0)
+			_k.draw_rect(Rect2(m + Vector2(-11, -8), Vector2(22, 2)), Renk.DEMIR)
+			_k.draw_rect(Rect2(m + Vector2(-11, 5), Vector2(22, 2)), Renk.DEMIR)
 		"kazik":
 			for k in 3:
 				var x := -8.0 + k * 8.0
-				draw_colored_polygon(PackedVector2Array([m + Vector2(x - 3, 10), m + Vector2(x, -10), m + Vector2(x + 3, 10)]), Renk.KAZIK)
+				_k.draw_colored_polygon(PackedVector2Array([m + Vector2(x - 3, 10), m + Vector2(x, -10), m + Vector2(x + 3, 10)]), Renk.KAZIK)
 		"fener":
-			draw_circle(m, 12.0, Color(Renk.FENER, 0.25))
-			draw_rect(Rect2(m - Vector2(5, 7), Vector2(10, 13)), Renk.FENER)
-			draw_rect(Rect2(m - Vector2(6, 9), Vector2(12, 3)), Renk.MUREKKEP)
+			_k.draw_circle(m, 12.0, Color(Renk.FENER, 0.25))
+			_k.draw_rect(Rect2(m - Vector2(5, 7), Vector2(10, 13)), Renk.FENER)
+			_k.draw_rect(Rect2(m - Vector2(6, 9), Vector2(12, 3)), Renk.MUREKKEP)
 		"barut":
-			draw_rect(Rect2(m + Vector2(-9, -8), Vector2(18, 19)), Renk.AHSAP)
-			draw_rect(Rect2(m + Vector2(-10, -4), Vector2(20, 3)), Renk.MUREKKEP)
-			draw_rect(Rect2(m + Vector2(-10, 5), Vector2(20, 3)), Renk.MUREKKEP)
-			draw_line(m + Vector2(0, -8), m + Vector2(6, -13), Renk.SOLUK, 2.0)
-			draw_circle(m + Vector2(6, -13), 2.5, Renk.ATES)
+			_k.draw_rect(Rect2(m + Vector2(-9, -8), Vector2(18, 19)), Renk.AHSAP)
+			_k.draw_rect(Rect2(m + Vector2(-10, -4), Vector2(20, 3)), Renk.MUREKKEP)
+			_k.draw_rect(Rect2(m + Vector2(-10, 5), Vector2(20, 3)), Renk.MUREKKEP)
+			_k.draw_line(m + Vector2(0, -8), m + Vector2(6, -13), Renk.SOLUK, 2.0)
+			_k.draw_circle(m + Vector2(6, -13), 2.5, Renk.ATES)
 		"kapi":
-			draw_rect(Rect2(m - Vector2(9, 12), Vector2(18, 24)), Renk.AHSAP)
-			draw_rect(Rect2(m - Vector2(9, 12), Vector2(18, 24)), Renk.AHSAP_KOYU, false, 2.0)
-			draw_rect(Rect2(m + Vector2(-9, -7), Vector2(18, 3)), Renk.KAZIK)
-			draw_rect(Rect2(m + Vector2(-9, 5), Vector2(18, 3)), Renk.KAZIK)
+			_k.draw_rect(Rect2(m - Vector2(9, 12), Vector2(18, 24)), Renk.AHSAP)
+			_k.draw_rect(Rect2(m - Vector2(9, 12), Vector2(18, 24)), Renk.AHSAP_KOYU, false, 2.0)
+			_k.draw_rect(Rect2(m + Vector2(-9, -7), Vector2(18, 3)), Renk.KAZIK)
+			_k.draw_rect(Rect2(m + Vector2(-9, 5), Vector2(18, 3)), Renk.KAZIK)
 		"yem":
-			draw_rect(Rect2(m + Vector2(-12, 5), Vector2(24, 5)), Renk.AHSAP)
-			draw_circle(m + Vector2(0, -1), 8.0, Color(0.72, 0.3, 0.28))
-			draw_line(m + Vector2(-9, -6), m + Vector2(9, 1), Color(0.95, 0.9, 0.82), 3.0)
+			_k.draw_rect(Rect2(m + Vector2(-12, 5), Vector2(24, 5)), Renk.AHSAP)
+			_k.draw_circle(m + Vector2(0, -1), 8.0, Color(0.72, 0.3, 0.28))
+			_k.draw_line(m + Vector2(-9, -6), m + Vector2(9, 1), Color(0.95, 0.9, 0.82), 3.0)
 		"matkap":
-			draw_rect(Rect2(m + Vector2(-12, -8), Vector2(12, 16)), Renk.KULE)
-			draw_colored_polygon(PackedVector2Array([m + Vector2(0, -7), m + Vector2(12, 0), m + Vector2(0, 7)]), Renk.KAZIK)
+			_k.draw_rect(Rect2(m + Vector2(-12, -8), Vector2(12, 16)), Renk.KULE)
+			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -7), m + Vector2(12, 0), m + Vector2(0, 7)]), Renk.KAZIK)
 		"kule":
-			draw_colored_polygon(PackedVector2Array([m + Vector2(-8, 11), m + Vector2(-4, -6), m + Vector2(4, -6), m + Vector2(8, 11)]), Renk.KULE)
-			draw_circle(m + Vector2(0, -9), 4.0, Renk.KIVILCIM)
+			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(-8, 11), m + Vector2(-4, -6), m + Vector2(4, -6), m + Vector2(8, 11)]), Renk.KULE)
+			_k.draw_circle(m + Vector2(0, -9), 4.0, Renk.KIVILCIM)
+	_k.bas(self)
 
 
 ## Oyuncuya her an tek satırlık yön: durumdan çıkarılır.
