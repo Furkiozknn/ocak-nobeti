@@ -93,8 +93,11 @@
 
 - Müzik ve efektler kulakla dinlenmedi; yalnız tarayıcıda çaldığı ölçüldü.
 - Tuş atama yok.
-- Dokunmatik denetim yok.
 - Tarayıcı dışa aktarımı ana oturumun işi (`export_presets.cfg` ana oturumda).
 - Tarayıcıdaki rakipler yalnız ilk dakikası kadar oynanabildi. Araç tuşu basılı tutamıyor.
 - Normal zorlukta yapı kurmayan acemi kaybediyor; Kolay bunun için var.
 - Yayın görselleri `yayin-gorsel/` içinde (kapak, ikon, afiş, ekran-1..4).
+
+## Dokunmatik (v0.4.0, 22.12.2026)
+- `dokunmatik.gd` dokunuşu klavye tuşuna çevirir; düğmeler `ana.gd`/`main.gd` içindeki `_dokun_duzen` ile seçilir. Üretilen tuşlar `ekran_tusu` meta işareti taşır (cihaz no değiştirilirse InputMap eşleşmez).
+- 844x390 ve dik ekran benzetiminde denendi; gerçek telefonda denenmedi.

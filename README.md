@@ -70,12 +70,13 @@ Görseller ve ses efektleri kodla üretilir. Müzik: Abstraction (Tallbeard Stud
 
 ## Bilinen eksikler
 
-Prototip. Tuş atama yok, dokunmatik denetim ve oyun kolu desteği yok. İçerik az: 4 yaratık, 6 yapı.
+Prototip. Tuş atama ve oyun kolu desteği yok. İçerik az: 4 yaratık, 6 yapı.
 Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
-İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle ve telefonda denenmedi.
+İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle denenmedi. Telefonda ekran tuşları var; yalnız telefon benzetiminde denendi.
 
 ## Sürüm
 
+- `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.2.0`: yarasa (kazığı aşar, fenerde yavaşlar), taş duvar, ocak zırhı (3 düzey, düzey başına ocağa gelen hasar %15 az) ve kodla üretilmiş gündüz/gece müziği; ses düğmesi Açık / Müziksiz / Kapalı.
 - `v0.3.1`: iki kişilik ekranda yapı kutularındaki bedel rakamı artık kesilmiyor.

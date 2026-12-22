@@ -28,6 +28,9 @@ var _sure_mantik := 0
 var _sure_sahne := 0
 
 
+var dokun: CanvasLayer # telefon tuşları
+
+
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var k := a.trim_prefix("--").split("=", true, 1)
@@ -43,6 +46,10 @@ func _ready() -> void:
 	arayuz.web = OS.has_feature("web")
 	ses = preload("res://gorunum/ses.gd").new()
 	add_child(ses)
+	dokun = preload("res://gorunum/dokunmatik.gd").new()
+	dokun.duzen = _dokun_duzen
+	dokun.durak_yeri = Vector2(0.72, 0.0)
+	add_child(dokun)
 	_yukle()
 	if _args.has("boyut"):
 		var b: PackedStringArray = str(_args["boyut"]).split("x")
@@ -205,6 +212,13 @@ func _tus_eylemi(k: int) -> void:
 				_istek("tekrar", null)
 			elif k == KEY_ESCAPE:
 				_istek("menu", null)
+
+
+## Telefonda ekranda görünecek tuşlar.
+func _dokun_duzen() -> Array:
+	if mod != "oyun" or _oto:
+		return []
+	return [{"ad": "Vur", "tus": KEY_SPACE}, {"ad": "Kur", "tus": KEY_E}, {"ad": "Seç", "tus": KEY_Q}, {"ad": "Patlat", "tus": KEY_R}]
 
 
 func _basili(kodlar: Array) -> bool:
