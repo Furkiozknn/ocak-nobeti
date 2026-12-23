@@ -517,14 +517,18 @@ static func urun_ciz(c: Control, id: String, r: Rect2) -> void:
 			k.draw_colored_polygon(PackedVector2Array([Vector2(-11, 5), Vector2(-6, -5), Vector2(3, -7), Vector2(11, 1), Vector2(7, 9), Vector2(-5, 10)]), Renk.KOMUR.lightened(0.12))
 			k.draw_polyline(PackedVector2Array([Vector2(-8, 4), Vector2(-2, -1), Vector2(1, 4), Vector2(8, 0)]), Renk.ATES, 2.6)
 			k.draw_polyline(PackedVector2Array([Vector2(-3, -4), Vector2(1, -2), Vector2(4, -4)]), Renk.ATES_UC, 1.8)
-		"baret_mavi", "baret_yosun":
+		"baret_mavi", "baret_yosun", "baret_kristal":
 			var b: Color = Renk.BARET[id]
+			if id == "baret_kristal":
+				for x: Array in [[-5.0, -10.0, -15.0], [0.0, 0.0, -18.0], [5.0, 9.0, -15.0]]:
+					k.draw_colored_polygon(PackedVector2Array([Vector2(x[0] - 3.2, -5), Vector2(x[1], x[2]), Vector2(x[0] + 3.2, -5)]), Renk.KRISTAL)
+					k.draw_line(Vector2(x[0], -6), Vector2(x[1], x[2] + 2.5), Color(1.0, 0.88, 1.0), 1.2)
 			k.draw_colored_polygon(PackedVector2Array([Vector2(-11, 5), Vector2(-10, -3), Vector2(-4, -8), Vector2(4, -8), Vector2(10, -3), Vector2(11, 5)]), b)
 			k.draw_line(Vector2(-6, -4), Vector2(2, -6), b.lightened(0.45), 2.2)
 			k.draw_rect(Rect2(-13, 4, 28, 4), b.darkened(0.28))
 			k.draw_rect(Rect2(5, -4, 7, 7), Color(0.3, 0.28, 0.3))
 			k.draw_circle(Vector2(11, -0.5), 3.6, Renk.ATES_UC)
-		"alev_yesil":
+		"alev_yesil", "alev_yildiz":
 			var a: Array = Renk.ALEV[id]
 			k.draw_circle(Vector2(0, 2), 14.0, Color(a[0], 0.18))
 			k.draw_colored_polygon(PackedVector2Array([Vector2(-9, 11), Vector2(-10, 1), Vector2(-4, -5), Vector2(-1, -14), Vector2(6, -4), Vector2(10, 3), Vector2(8, 11)]), a[0])

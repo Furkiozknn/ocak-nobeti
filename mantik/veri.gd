@@ -59,17 +59,20 @@ const MARKET := [
 	{"id": "tugla", "ad": "Ateş tuğlası", "acik": "Kalıcı: her kademe ocağın canını 25 artırır.", "fiyat": [6, 10], "sev": [2, 5], "sinir": 2},
 	{"id": "kese", "ad": "Kristal kesesi", "acik": "Nöbete 1 kristal ile başlarsın.", "fiyat": 3, "sev": 3, "sinir": 2, "tek": true},
 	{"id": "corba", "ad": "Sıcak çorba", "acik": "Kalıcı: bayılınca 5 yerine 3 saniyede ayağa kalkarsın.", "fiyat": 6, "sev": 3, "sinir": 1},
-	{"id": "kapi", "ad": "Kapı planı", "acik": "Yeni yapı: sen geçersin, yaratık geçemez.", "fiyat": 4, "sev": 1, "sinir": 1, "ozel": true},
-	{"id": "yem", "ad": "Yem tarifi", "acik": "Yeni yapı: yaratıklar durup yer, vurmaya vakit kalır.", "fiyat": 5, "sev": 2, "sinir": 1, "ozel": true},
-	{"id": "matkap", "ad": "Matkap planı", "acik": "Yeni yapı: baktığın yöne kendi kazar. 2. kademede 9 yerine 14 hücre.", "fiyat": [7, 9], "sev": [3, 5], "sinir": 2, "ozel": true},
-	{"id": "sikibarut", "ad": "Sıkı barut", "acik": "Kalıcı: barut fıçısı yarı yarıya daha güçlü patlar.", "fiyat": 9, "sev": 4, "sinir": 1, "ozel": true},
-	{"id": "bobin", "ad": "Bakır bobin", "acik": "Kalıcı: kıvılcım kulesi dörtte bir daha uzağa yetişir.", "fiyat": 9, "sev": 5, "sinir": 1, "ozel": true},
-	{"id": "horoz", "ad": "Köyün horozu", "acik": "Kalıcı: erken öter, her gece 5 saniye kısalır.", "fiyat": 12, "sev": 6, "sinir": 1, "ozel": true},
-	{"id": "kor", "ad": "Son kor", "acik": "Kalıcı: sönen ocak nöbette bir kez 30 canla yeniden tutuşur.", "fiyat": 16, "sev": 7, "sinir": 1, "ozel": true},
-	{"id": "baret_mavi", "ad": "Mavi baret", "acik": "Görünüş: kazıcı mavi baret takar.", "fiyat": 8, "sev": 2, "sinir": 1, "ozel": true, "grup": "baret"},
-	{"id": "baret_yosun", "ad": "Yosun baret", "acik": "Görünüş: kazıcı yeşil baret takar.", "fiyat": 8, "sev": 4, "sinir": 1, "ozel": true, "grup": "baret"},
-	{"id": "alev_yesil", "ad": "Bakır tozu", "acik": "Görünüş: ocak yeşil alevle yanar.", "fiyat": 10, "sev": 3, "sinir": 1, "ozel": true, "grup": "alev"},
+	{"id": "kapi", "ad": "Kapı planı", "acik": "Yeni yapı: sen geçersin, yaratık geçemez.", "fiyat": 4, "sev": 1, "sinir": 1, "ozel": true, "kd": "n"},
+	{"id": "yem", "ad": "Yem tarifi", "acik": "Yeni yapı: yaratıklar durup yer, vurmaya vakit kalır.", "fiyat": 5, "sev": 2, "sinir": 1, "ozel": true, "kd": "n"},
+	{"id": "baret_mavi", "ad": "Mavi baret", "acik": "Görünüş: kazıcı mavi baret takar.", "fiyat": 8, "sev": 2, "sinir": 1, "ozel": true, "kd": "n", "grup": "baret"},
+	{"id": "matkap", "ad": "Matkap planı", "acik": "Yeni yapı: baktığın yöne kendi kazar. 2. kademede 9 yerine 14 hücre.", "fiyat": [7, 9], "sev": [3, 5], "sinir": 2, "ozel": true, "kd": "n"},
+	{"id": "alev_yesil", "ad": "Bakır tozu", "acik": "Görünüş: ocak yeşil alevle yanar.", "fiyat": 10, "sev": 3, "sinir": 1, "ozel": true, "kd": "n", "grup": "alev"},
+	{"id": "sikibarut", "ad": "Sıkı barut", "acik": "Kalıcı: barut fıçısı yarı yarıya daha güçlü patlar.", "fiyat": 9, "sev": 4, "sinir": 1, "ozel": true, "kd": "n"},
+	{"id": "baret_yosun", "ad": "Yosun baret", "acik": "Görünüş: kazıcı yeşil baret takar.", "fiyat": 8, "sev": 4, "sinir": 1, "ozel": true, "kd": "n", "grup": "baret"},
+	{"id": "bobin", "ad": "Bakır bobin", "acik": "Kalıcı: kıvılcım kulesi dörtte bir daha uzağa yetişir.", "fiyat": 9, "sev": 5, "sinir": 1, "ozel": true, "kd": "n"},
+	{"id": "horoz", "ad": "Köyün horozu", "acik": "Kalıcı: erken öter, her gece 5 saniye kısalır.", "fiyat": 12, "sev": 6, "sinir": 1, "ozel": true, "kd": "a"},
+	{"id": "kor", "ad": "Son kor", "acik": "Kalıcı: sönen ocak nöbette bir kez 30 canla yeniden tutuşur.", "fiyat": 16, "sev": 7, "sinir": 1, "ozel": true, "kd": "a"},
+	{"id": "baret_kristal", "ad": "Kristal baret", "acik": "Görünüş: kazıcının baretinden mor kristaller çıkar.", "fiyat": 0, "sev": 1, "sinir": 1, "ozel": true, "grup": "baret", "kd": "e", "kosul": "Bir nöbeti zaferle bitir"},
+	{"id": "alev_yildiz", "ad": "Yıldız tozu", "acik": "Görünüş: ocak mor alevle yanar.", "fiyat": 0, "sev": 1, "sinir": 1, "ozel": true, "grup": "alev", "kd": "e", "kosul": "3 kez zafer kazan"},
 ]
+const EFSANE_ZAFER := {"baret_kristal": 1, "alev_yildiz": 3} # efsane ürün -> gereken zafer
 const MARKET_ESIK := [25, 80, 180, 320, 500, 750, 1050] # 2-8. seviye için gereken puan
 const PUAN_GECE := 10 # atlatılan gece; yenilen her yaratık 1 puan
 const PUAN_ZAFER := 30

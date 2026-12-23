@@ -186,6 +186,7 @@ func _market_kur() -> void:
 	market.para_adi = "köz"
 	market.esikler = Veri.MARKET_ESIK
 	market.puan = func() -> int: return int(kayit["puan"])
+	market.basari = _basari
 	market.para_yolu = "Atlattığın her gece ve yendiğin yaratıklar köz bırakır."
 	market.puan_yolu = "Atlatılan gece 10, yenilen yaratık 1, zafer 30 puan. Seviye yükseldikçe yeni ürün açılır."
 	market.kaydet = _kaydet
@@ -199,6 +200,15 @@ func _market_kur() -> void:
 	arayuz.market = market
 	_gorunus()
 	add_child(market)
+
+
+## Efsane ürünün başarısı tamam mı.
+func _basari(id: String) -> bool:
+	return int(kayit.get("zafer", 0)) >= int(Veri.EFSANE_ZAFER[id])
+
+
+func _efsaneler() -> Array:
+	return Veri.MARKET.filter(func(u: Dictionary) -> bool: return u.get("kd", "") == "e" and _basari(u["id"])).map(func(u: Dictionary) -> String: return u["ad"])
 
 
 func _gorunus() -> void:
@@ -491,13 +501,14 @@ func _oyun_bitti() -> void:
 	_son_t = 1.6
 	var atlatilan := dunya.gun if dunya.kazandi else dunya.gun - 1
 	kayit["en_iyi_gece"] = maxi(int(kayit.get("en_iyi_gece", 0)), atlatilan)
+	var eski_efsane := _efsaneler()
 	if dunya.kazandi:
 		kayit["zafer"] = int(kayit.get("zafer", 0)) + 1
 	arayuz.koz_kazanc = dunya.koz_kazanci()
 	market.para_ekle(arayuz.koz_kazanc)
 	var eski := int(kayit["puan"])
 	kayit["puan"] = eski + dunya.nobet_puani()
-	arayuz.yeni_urun = market.acilanlar(eski, int(kayit["puan"]))
+	arayuz.yeni_urun = _efsaneler().filter(func(a: String) -> bool: return a not in eski_efsane) + market.acilanlar(eski, int(kayit["puan"]))
 	_kaydet()
 
 
@@ -537,7 +548,7 @@ func _otomatik_baslat() -> void:
 	var m: String = _args.get("mod", "oyun")
 	if m == "market": # --sekme=1: özel ürünler. Kayda yazmaz.
 		_oto = true
-		kayit.merge({"koz": 9, "puan": 150, "gor": 2, "al": {"kapi": 1, "tugla": 1, "heybe": 2, "baret_mavi": 1}, "sec": {"baret": "baret_mavi"}}, true)
+		kayit.merge({"koz": 9, "puan": 150, "gor": 2, "al": {"kapi": 1, "tugla": 1, "heybe": 2, "baret_mavi": 1, "baret_kristal": 1}, "sec": {"baret": "baret_kristal"}, "zafer": 1}, true)
 		arayuz.visible = false
 		market.ac(int(_args.get("sekme", "0")))
 		await _bekle(1.0)

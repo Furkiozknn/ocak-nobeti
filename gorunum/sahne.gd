@@ -1134,6 +1134,10 @@ static func oyuncu_ciz(n, px: Vector2, i: int, olcek: float, yon: Vector2, kazma
 	n.draw_rect(Rect2(2.6, -11.2, 1.8, 2.2), Renk.MUREKKEP)
 	n.draw_colored_polygon(PackedVector2Array([Vector2(-7, -12), Vector2(-6.2, -16), Vector2(-2.5, -18.6), Vector2(2.5, -18.6), Vector2(6.2, -16), Vector2(7, -12)]), baret_r)
 	n.draw_line(Vector2(-3.6, -17), Vector2(1.6, -17.6), baret_r.lightened(0.45), 1.6)
+	if i == 0 and baret == "baret_kristal":
+		for k: Array in [[-4.5, -17.0, -7.5, -23.0], [-0.5, -18.4, -1.0, -27.0], [3.0, -18.0, 5.0, -23.5]]:
+			n.draw_colored_polygon(PackedVector2Array([Vector2(k[0] - 1.9, k[1] + 1.0), Vector2(k[2], k[3]), Vector2(k[0] + 1.9, k[1] + 1.0)]), Renk.KRISTAL)
+			n.draw_line(Vector2(k[0], k[1]), Vector2(k[2], k[3] + 1.5), Color(1.0, 0.88, 1.0), 0.9)
 	n.draw_rect(Rect2(-7.6, -13, 17, 2.2), baret_r.darkened(0.28))
 	n.draw_rect(Rect2(3.6, -16.6, 4.2, 4.2), Color(0.3, 0.28, 0.3))
 	n.draw_circle(Vector2(7, -14.4), 2.2, Renk.ATES_UC)

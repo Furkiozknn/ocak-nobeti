@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.11.0 (23.12.2026: market).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.12.0 (23.12.2026: market kademeleri).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -149,3 +149,8 @@
 - Tek seferlikler (`"tek"`) nöbet başlarken çantadan düşer; kalıcılar `Dunya.kalici` ile gelir, etkisi `guc(id)` ile okunur. İki kişide ikisine de işler (aynı takım).
 - Deneme: `--mod=market [--sekme=1]` ekran görüntüsü, `--dolu` bütün ürünlerle oyun.
 - Bot (beceri 0,45; 8 harita): ürünsüz 7, bütün ürünlerle 8 kurtuluş; nöbet başına yaklaşık 12 köz ve 145 puan.
+
+## v0.12.0 (23.12.2026): market kademeleri
+- Ürün alanları `kd` ("n", "a", "e"; yoksa Standart) ve `kosul`. Efsane: `ana._basari(id)`, gereken zafer sayısı `Veri.EFSANE_ZAFER`. Yeni açılan efsane nöbet sonunda "Markette yeni" satırına da yazılır.
+- Eski ürün kimlikleri, fiyatlar ve kilitler değişmedi; eski zaferler sayılır, eski kayıt aynen açılır.
+- Kristal baret ve mor alev yalnız görünüştür.

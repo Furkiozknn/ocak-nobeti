@@ -493,7 +493,15 @@ func _market() -> void:
 	puan[0] = Veri.MARKET_ESIK[1]
 	dogru(m.sev() == 3 and m.al("matkap") and m.engel(m.urun("matkap")) == "sev" and m.para() == 96, "seviye gelince açılır, 2. kademe kilitli kalır")
 	dogru(m.al("baret_mavi") and m.secili("baret") == "baret_mavi" and m.al("alev_yesil") and m.secili("alev") == "alev_yesil", "görünüş alınınca takılır")
-	m.tak("baret_mavi")
+	# Efsane ürün parayla değil başarıyla açılır.
+	var zafer := [0]
+	m.basari = func(id: String) -> bool: return zafer[0] >= Veri.EFSANE_ZAFER[id]
+	var once: int = m.para()
+	dogru(m.engel(m.urun("baret_kristal")) == "kosul" and not m.al("baret_kristal"), "efsane ürün parayla alınmaz")
+	zafer[0] = 1
+	dogru(m.al("baret_kristal") and m.para() == once and m.secili("baret") == "baret_kristal" and not m.al("alev_yildiz"), "zaferle parasız gelir, ötekisi üç zafer ister")
+	dogru(Veri.MARKET.all(func(u: Dictionary) -> bool: return m.KD.has(u.get("kd", "")) and (u.get("kd", "") == "e") == u.has("kosul") and u.has("kd") == u.get("ozel", false) and (u.get("kd", "") == "e") == Veri.EFSANE_ZAFER.has(u["id"])), "kademeler geçerli")
+	m.tak("baret_kristal")
 	dogru(m.secili("baret") == "" and m.kullan("heybe") == 2 and m.adet("heybe") == 0 and m.adet("matkap") == 1, "çıkarma ve tek seferlik harcama")
 	m.free()
 	# Eski kayıt: köz ve alınan planlar durur, puan geçmişten hesaplanır.
