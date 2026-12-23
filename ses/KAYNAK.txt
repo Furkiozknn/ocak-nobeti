@@ -1,3 +1,33 @@
 kazi1, kazi2, kirildi1, kirildi2, tahta, dolgu (.ogg): Polar_34; dig, pebble, stone1, stone2, wood, gravel kayıtlarından kısaltıldı
 Paket: Material Sound Effects, https://polar-34.itch.io/material-sound-effects
 Lisans: CC0 (kamu malı)
+
+kazma1.ogg: "Pickaxe1" (NoisyRedFox, https://freesound.org/people/NoisyRedFox/sounds/760565/); kazma2.ogg: "Pickaxe2" (NoisyRedFox, https://freesound.org/people/NoisyRedFox/sounds/760566/); kazma3.ogg: "Pickaxe3" (NoisyRedFox, https://freesound.org/people/NoisyRedFox/sounds/760567/); vurdu1.ogg: "hit - metallic - lawn chair 01" (Anthousai, https://freesound.org/people/Anthousai/sounds/406491/); vurdu2.ogg: "small-metal-hit-05" (newagesoup, https://freesound.org/people/newagesoup/sounds/337845/); patladi.ogg: "Rock destroy" (Bertsz, https://freesound.org/people/Bertsz/sounds/524312/); kalp.ogg: "Heavy Heartbeat" (MickBoere, https://freesound.org/people/MickBoere/sounds/276578/)
+Paket: Understar CC0 Sound Effects (Freesound kayıtları), https://nextgenrungames.itch.io/nextgen-cc0-game-audio-bundle
+Lisans: CC0 (kamu malı)
+
+vurdu1.ogg: "punch_2"; vurdu2.ogg: "hit_muffled_2"; savurdu.ogg: "swipe"; ocak_vuruldu, ors.ogg: "metal_clang"; ocak_vuruldu.ogg: "impact_heavy_dull"; kemirdi1.ogg: "crunch_quick"; yaratik_oldu1.ogg: "splat_quick"; yaratik_oldu2.ogg: "impact_wet"; fitil.ogg: "light_match"; yol.ogg: "bricks_pile"; yol.ogg: "stone_rumble"; kapi_kirildi.ogg: "wooden_door_break"
+Paket: 400 Sounds Pack, Ci (ci.itch.io), https://ci.itch.io/400-sounds-pack
+Lisans: CC0 (kamu malı)
+
+kule1.ogg: "Arrow Whoosh 01"; kule2.ogg: "Arrow Whoosh 04"; kazik.ogg: "Arrow Impact 05"
+Paket: Archery Sound Pack, The Soundrack, https://thesoundrack.itch.io/archery-sound-pack
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+yara1.ogg: "damage_1_alex"; yara2.ogg: "damage_2_ian"
+Paket: Super Dialogue Audio Pack, Dillon Becker, https://dillonbecker.itch.io/sdap
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+kemirdi2.ogg: "eat_02"; yaratik1.ogg: "bug_03"; yaratik2.ogg: "bug_04"; yaratik3.ogg: "monster_02"; yaratik_oldu1.ogg: "monster_03"; yaratik_oldu2.ogg: "troll_03"
+Paket: 80 CC0 creature SFX, rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+Lisans: CC0 (kamu malı)
+
+patladi.ogg: "bang_06"; patladi.ogg: "cannon_02"
+Paket: 25 CC0 bang / firework SFX, rubberduck, https://opengameart.org/content/25-cc0-bang-firework-sfx
+Lisans: CC0 (kamu malı)
+
+magara.ogg: "Ambiance_Cave_Dark_Loop_Stereo"; damla.ogg: "Ambiance_Cave_Drips_Loop_Stereo"; ocak_atesi.ogg: "Ambiance_Fire_Big_Loop_Mono"
+Paket: Essentials Series, Nox Sound, https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound
+Lisans: CC0 (kamu malı)
+
+Sesler kesildi, seviyeleri eşitlendi; döngülerin uçları kaynaştırıldı, bazıları üst üste bindirildi.

@@ -57,7 +57,10 @@ func _ready() -> void:
 	ortak = preload("res://gorunum/ortak.gd").new()
 	ortak.taban = 1.2
 	ortak.adres = "https://furkiozknn.github.io/ocak-nobeti/"
-	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Polar_34 · Material Sound Effects · polar-34.itch.io · CC0"]
+	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Polar_34 · Material Sound Effects · polar-34.itch.io · CC0",
+		"The Soundrack · Archery Sound Pack · thesoundrack.itch.io · CC BY 4.0", "Dillon Becker · Super Dialogue Audio Pack · dillonbecker.itch.io · CC BY 4.0",
+		"Nox Sound · Essentials Series · nox-sound-design.itch.io · CC0", "Ci · 400 Sounds Pack · ci.itch.io · CC0",
+		"rubberduck · 25 CC0 bang, 80 CC0 creature SFX · opengameart.org · CC0", "NoisyRedFox, Anthousai, newagesoup, Bertsz, MickBoere · Freesound · CC0"]
 	ortak.menude = func() -> bool:
 		ortak.kose.y = 0.0 if mod == "menu" else 1.0 # duraklatmada malzeme sayacını örtmesin
 		return mod in ["menu", "duraklat"]
@@ -396,7 +399,8 @@ func _olaylari_isle() -> void:
 			"ocaga_gel":
 				arayuz.bildir("Yükseltmek için ocağa dön.", Renk.SOLUK, 1.5)
 			"yukseldi":
-				ses.cal("yukseldi")
+				ses.cal("ors")
+				ses.cal("yukseldi", 1.0, -3.0)
 				var ad := {"kazma": "Kazma güçlendi!", "silah": "Kürek güçlendi!", "zirh": "Ocak zırhı kalınlaştı!", "onar": "Ocak onarıldı!"}
 				arayuz.bildir(ad.get(o["id"], ""), Renk.ISIK, 2.0)
 			"sec":
@@ -437,7 +441,7 @@ func _olaylari_isle() -> void:
 				ses.cal("tik", 0.7)
 				arayuz.bildir("Matkap durdu: 1 demir geri alındı.", Renk.SOLUK, 2.0)
 			"kapi_kirildi":
-				ses.cal("kirildi", 0.7)
+				ses.cal("kapi_kirildi")
 				arayuz.bildir("Kapı kemirildi!", Renk.KOTU, 2.0)
 			"yem_bitti":
 				ses.cal("kemirdi", 0.8, -4.0)

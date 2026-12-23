@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.9.0 (23.12.2026: ara sahneler).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.10.0 (23.12.2026: ara sahneler).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -62,7 +62,7 @@
   - `bot.gd`: kazıcı, bekçi ve tek kişilik bot; profil ayarları.
 - `gorunum/`:
   - `sahne.gd`: katmanlı çizim. Karo parçaları önbellekli, ışık 40x46 dokuda çarpma karışımıyla, parlayanlar üstte.
-  - `arayuz.gd`, `ses.gd` (kodla üretilmiş efektler, müzik), `renk.gd`.
+  - `arayuz.gd`, `ses.gd` (çoğu gerçek kayıt, müzik), `renk.gd`.
 - `ana.gd`:
   - Girdi, olay → ses ve görüntü, kayıt (`user://ocak_nobeti_kayit.json`).
   - Otomasyon bayrakları: `--ekran`, `--mod`, `--sn`, `--kisi`, `--tohum`, `--temiz`, `--zoom`, `--olc`, `--boyut`, `--gizle`, `--tikla`, `--ikon`, `--ocak_kamera`, `--elle` (bot `--sn` saniyeye kadar oynar, sonrası klavyeyle).
@@ -136,3 +136,8 @@
 
 ## v0.9.0 (23.12.2026)
 - Kısa ara sahneler: köyün son ateşi, mağaraya açılan ilk yol, altıncı gece ve nöbetin iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+
+## v0.10.0 (23.12.2026): gerçek sesler
+
+- `ses/` 28 yeni OGG (~410 KB), kaynak `ses/KAYNAK.txt`. `surekli()` üç ortam döngüsünü yönetir (gece mağara, gündüz damla, ocağa yakınken ateş). Kodla kalanlar: cevher, kristal, yetmez, gece, sabah, bayılma, yükselme, bitiş tınıları.
+- `cal()` dizi verilen sesten her seferinde birini seçer. Sesli kayıtla düzeylere bakıldı; kulakla dinlenmedi.

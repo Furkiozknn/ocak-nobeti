@@ -1,6 +1,6 @@
 extends Node
-## Kodla üretilen sesler (iş parçacığı yok): kısa efektler bir kez örneklenir, havuzdan çalınır.
-## Gece boyunca alçak bir uğultu, yaratık ocağa yaklaştıkça yükselen kalp atışı.
+## Kazı, dövüş ve mağara sesleri gerçek kayıt, arayüz tınıları kodla üretilir; hepsi havuzdan çalınır.
+## Gündüz damlayan su, gece mağara uğultusu, ocağın yanında ateş; yaratık ocağa yaklaştıkça kalp atışı.
 ## Müzik: gündüz ve gece parçası, Abstraction (CC0), bkz. muzik/KAYNAK.txt.
 
 const ORAN := 22050
@@ -8,7 +8,8 @@ var acik := true
 var _sesler: Dictionary = {}
 var _havuz: Array = []
 var _sira := 0
-var _ugultu: AudioStreamPlayer
+const ORTAM := {"magara": preload("res://ses/magara.ogg"), "damla": preload("res://ses/damla.ogg"), "ates": preload("res://ses/ocak_atesi.ogg")}
+var _ortam: Dictionary = {} # ad -> {"c": AudioStreamPlayer, "g": 0..1}
 var _kalp_t := 0.0
 var muzik_acik := true
 const MUZIK := {"gun": preload("res://muzik/gunduz.ogg"), "gece": preload("res://muzik/gece.ogg")}
@@ -18,13 +19,15 @@ var _muzik_hedef := "gun"
 
 
 func _ready() -> void:
-	for i in 10:
+	for i in 14:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_havuz.append(p)
 	_sesler["tik"] = _uret(0.04, func(t: float) -> float: return sin(t * TAU * 900.0) * 0.25 * _zarf(t, 0.04))
-	# Kazma, kırma ve yapı sesleri gerçek kayıt (Polar_34, CC0; bkz. ses/KAYNAK.txt); her vuruşta biri seçilir.
-	_sesler["kazi"] = [preload("res://ses/kazi1.ogg"), preload("res://ses/kazi2.ogg")]
+	# Kazma, dövüş ve çevre sesleri gerçek kayıt (bkz. ses/KAYNAK.txt); her vuruşta biri seçilir.
+	_sesler["kazi"] = [preload("res://ses/kazi1.ogg"), preload("res://ses/kazi2.ogg"), preload("res://ses/kazma1.ogg"), preload("res://ses/kazma2.ogg"), preload("res://ses/kazma3.ogg")]
+	_sesler["ors"] = preload("res://ses/ors.ogg")
+	_sesler["kapi_kirildi"] = preload("res://ses/kapi_kirildi.ogg")
 	_sesler["kirildi"] = [preload("res://ses/kirildi1.ogg"), preload("res://ses/kirildi2.ogg")]
 	_sesler["kurdu"] = [preload("res://ses/tahta.ogg"), preload("res://ses/dolgu.ogg")]
 	_sesler["cevher"] = _uret(0.3, func(t: float) -> float:
@@ -32,8 +35,8 @@ func _ready() -> void:
 		return (sin(t * TAU * f) * 0.3 + sin(t * TAU * f * 2.01) * 0.1) * _zarf(t, 0.3))
 	_sesler["kristal"] = _uret(0.5, func(t: float) -> float:
 		return (sin(t * TAU * 1760.0) * 0.2 + sin(t * TAU * 2217.0) * 0.15 + sin(t * TAU * 2637.0) * 0.1) * _zarf(t, 0.5))
-	_sesler["vurdu"] = _uret(0.14, func(t: float) -> float: return (sin(t * TAU * 110.0) * 0.6 + _gurultu() * 0.35) * exp(-t * 26.0))
-	_sesler["savurdu"] = _uret(0.12, func(t: float) -> float: return _gurultu() * 0.22 * sin(t / 0.12 * PI))
+	_sesler["vurdu"] = [preload("res://ses/vurdu1.ogg"), preload("res://ses/vurdu2.ogg")]
+	_sesler["savurdu"] = preload("res://ses/savurdu.ogg")
 	_sesler["yetmez"] = _uret(0.2, func(t: float) -> float: return _kare(t, 120.0) * 0.14 * _zarf(t, 0.2))
 	_sesler["gece"] = _uret(1.8, func(t: float) -> float:
 		var f := 98.0 * (1.0 - t * 0.08)
@@ -42,17 +45,17 @@ func _ready() -> void:
 		var notalar := [392.0, 494.0, 587.0, 784.0]
 		var f: float = notalar[mini(3, int(t / 0.18))]
 		return (sin(t * TAU * f) * 0.26 + sin(t * TAU * f * 2.0) * 0.06) * _zarf(t, 1.2))
-	_sesler["yaratik"] = _uret(0.35, func(t: float) -> float: return _gurultu() * 0.18 * _zarf(t, 0.35) * (0.6 + 0.4 * sin(t * 90.0)))
-	_sesler["kemirdi"] = _uret(0.25, func(t: float) -> float: return _gurultu() * 0.3 * exp(-t * 10.0) * (0.5 + 0.5 * _kare(t, 30.0)))
-	_sesler["ocak"] = _uret(0.5, func(t: float) -> float: return (sin(t * TAU * (60.0 - t * 40.0)) * 0.7 + _gurultu() * 0.4 * exp(-t * 10.0)) * exp(-t * 6.0))
-	_sesler["yara"] = _uret(0.18, func(t: float) -> float: return sin(t * TAU * (420.0 - t * 900.0)) * 0.35 * exp(-t * 14.0))
+	_sesler["yaratik"] = [preload("res://ses/yaratik1.ogg"), preload("res://ses/yaratik2.ogg"), preload("res://ses/yaratik3.ogg")]
+	_sesler["kemirdi"] = [preload("res://ses/kemirdi1.ogg"), preload("res://ses/kemirdi2.ogg")]
+	_sesler["ocak"] = preload("res://ses/ocak_vuruldu.ogg")
+	_sesler["yara"] = [preload("res://ses/yara1.ogg"), preload("res://ses/yara2.ogg")]
 	_sesler["bayildi"] = _uret(0.6, func(t: float) -> float: return sin(t * TAU * (500.0 - t * 600.0)) * 0.3 * _zarf(t, 0.6))
-	_sesler["kazik"] = _uret(0.1, func(t: float) -> float: return (_kare(t, 700.0) * 0.12 + _gurultu() * 0.2) * exp(-t * 30.0))
-	_sesler["kule"] = _uret(0.16, func(t: float) -> float: return (_gurultu() * 0.3 + sin(t * TAU * (2400.0 - t * 9000.0)) * 0.25) * exp(-t * 18.0))
-	_sesler["fitil"] = _uret(0.45, func(t: float) -> float: return _gurultu() * 0.22 * (0.6 + 0.4 * sin(t * 160.0)))
-	_sesler["patladi"] = _uret(0.9, func(t: float) -> float: return (sin(t * TAU * (70.0 - t * 40.0)) * 0.8 + _gurultu() * 0.6 * exp(-t * 6.0)) * exp(-t * 4.0))
-	_sesler["oldu"] = _uret(0.3, func(t: float) -> float: return (sin(t * TAU * (300.0 - t * 700.0)) * 0.35 + _gurultu() * 0.2) * exp(-t * 9.0))
-	_sesler["yol"] = _uret(0.9, func(t: float) -> float: return (sin(t * TAU * 233.0) * 0.25 + sin(t * TAU * 247.0) * 0.25) * _zarf(t, 0.9))
+	_sesler["kazik"] = preload("res://ses/kazik.ogg")
+	_sesler["kule"] = [preload("res://ses/kule1.ogg"), preload("res://ses/kule2.ogg")]
+	_sesler["fitil"] = preload("res://ses/fitil.ogg")
+	_sesler["patladi"] = preload("res://ses/patladi.ogg")
+	_sesler["oldu"] = [preload("res://ses/yaratik_oldu1.ogg"), preload("res://ses/yaratik_oldu2.ogg")]
+	_sesler["yol"] = preload("res://ses/yol.ogg")
 	_sesler["yukseldi"] = _uret(0.5, func(t: float) -> float:
 		var f := 523.0 if t < 0.12 else (659.0 if t < 0.24 else 784.0)
 		return (sin(t * TAU * f) * 0.28 + _kare(t, f) * 0.05) * _zarf(t, 0.5))
@@ -63,29 +66,14 @@ func _ready() -> void:
 	_sesler["kaybetti"] = _uret(1.4, func(t: float) -> float:
 		var f := 220.0 * pow(0.5, t / 1.4)
 		return (sin(t * TAU * f) * 0.35 + _kare(t, f * 0.5) * 0.06) * _zarf(t, 1.4))
-	_sesler["kalp"] = _uret(0.3, func(t: float) -> float:
-		var v := sin(t * TAU * 55.0) * exp(-t * 30.0)
-		if t > 0.14:
-			v += sin((t - 0.14) * TAU * 50.0) * exp(-(t - 0.14) * 30.0) * 0.7
-		return v * 0.6)
-	# Gece uğultusu: döngülü alçak ses.
-	var n := ORAN * 2
-	var veri := PackedByteArray()
-	veri.resize(n * 2)
-	for i in n:
-		var t := float(i) / ORAN
-		var v := sin(t * TAU * 55.0) * 0.4 + sin(t * TAU * 82.5) * 0.25 * (0.5 + 0.5 * sin(t * PI)) + sin(t * TAU * 110.5) * 0.1
-		veri.encode_s16(i * 2, int(v * 7000.0))
-	var akis := AudioStreamWAV.new()
-	akis.format = AudioStreamWAV.FORMAT_16_BITS
-	akis.mix_rate = ORAN
-	akis.data = veri
-	akis.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	akis.loop_end = n
-	_ugultu = AudioStreamPlayer.new()
-	_ugultu.stream = akis
-	_ugultu.volume_db = -60.0
-	add_child(_ugultu)
+	_sesler["kalp"] = preload("res://ses/kalp.ogg")
+	for ad: String in ORTAM:
+		var kayit: AudioStreamOggVorbis = ORTAM[ad]
+		kayit.loop = true
+		var o := AudioStreamPlayer.new()
+		o.stream = kayit
+		add_child(o)
+		_ortam[ad] = {"c": o, "g": 0.0}
 	for ad: String in MUZIK:
 		var ogg: AudioStreamOggVorbis = MUZIK[ad]
 		ogg.loop = true
@@ -150,16 +138,28 @@ func cal(ad: String, perde: float = 1.0, db: float = 0.0) -> void:
 	p.play()
 
 
-## Her kare: gece uğultusu ve ocağa yaklaşan yaratık için kalp atışı.
+## Her kare: mağara, damla ve ocak ateşinin düzeyi; ocağa yaklaşan yaratık için kalp atışı.
 func surekli(d: Dunya, dt: float, calsin: bool) -> void:
-	if not acik or not calsin or d == null:
-		if _ugultu.playing:
-			_ugultu.stop()
+	var acik_mi := acik and calsin and d != null
+	var hedef := {"magara": 0.0, "damla": 0.0, "ates": 0.0}
+	if acik_mi:
+		hedef["magara"] = 0.4 if d.gece else 0.0
+		hedef["damla"] = 0.15 if d.gece else 0.6
+		for o: Dictionary in d.oyuncular:
+			hedef["ates"] = maxf(hedef["ates"], 1.0 - (o["p"] as Vector2).distance_to(d.ocak_merkez()) / 9.0)
+	for ad: String in _ortam:
+		var k: Dictionary = _ortam[ad]
+		var c: AudioStreamPlayer = k["c"]
+		k["g"] = move_toward(float(k["g"]), hedef[ad], dt / 1.5)
+		if float(k["g"]) <= 0.01:
+			if c.playing:
+				c.stop()
+			continue
+		if not c.playing:
+			c.play()
+		c.volume_db = linear_to_db(float(k["g"]))
+	if not acik_mi:
 		return
-	if not _ugultu.playing:
-		_ugultu.play()
-	var hedef := -20.0 if d.gece else -60.0
-	_ugultu.volume_db = lerpf(_ugultu.volume_db, hedef, 1.0 - exp(-1.5 * dt))
 	var en := INF
 	for y: Dictionary in d.yaratiklar:
 		en = minf(en, (y["p"] as Vector2).distance_to(d.ocak_merkez()))

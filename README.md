@@ -73,7 +73,7 @@ Testler: `godot --headless --path . -s res://testler/calistir.gd`
 - `testler/`: mantık testleri ve oyuncu profili benzetimi
 - `DURUM.md`: durum
 
-Görseller ve ses efektlerinin çoğu kodla üretilir. Müzik: Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0; bkz. `muzik/KAYNAK.txt`.
+Görseller kodla üretilir, seslerin çoğu gerçek kayıttır. Müzik: Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0; bkz. `muzik/KAYNAK.txt`.
 
 ## Bilinen eksikler
 
@@ -83,6 +83,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.10.0`: gerçek ses kayıtları: kayaya vuran kazma, damlayan su ve gece mağara uğultusu, ocağın ateşi, ok atan kule, yaratık sesleri, barut patlaması ve yükseltmede örs.
 - `v0.9.0`: kısa ara sahneler: köyün son ateşi, mağaraya açılan ilk yol, altıncı gece ve nöbetin iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.8.0`: yeni görünüm: dokulu toprak ve kaya, yuvarlak tünel kenarları, kayada kesilen fener ışığı, yeniden çizilmiş madenciler, yaratıklar, ocak ve gökyüzü. Telefon ve tablette belirgin biçimde daha akıcı.
 - `v0.7.0`: kazma, kırılan taş, tahta ve dolgu sesleri hazır ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
@@ -103,3 +104,5 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 MIT. Bkz. [LICENSE](LICENSE).
 
 Kazı sesleri: Polar_34, [Material Sound Effects](https://polar-34.itch.io/material-sound-effects), CC0. Ayrıntı: `ses/KAYNAK.txt`.
+
+Öteki sesler (ayrıntı `ses/KAYNAK.txt`): yaralanma Dillon Becker, [Super Dialogue Audio Pack](https://dillonbecker.itch.io/sdap), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); ok The Soundrack, [Archery Sound Pack](https://thesoundrack.itch.io/archery-sound-pack), CC BY 4.0; mağara ve ateş Nox Sound, [Essentials Series](https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound), CC0; yaratık ve patlama rubberduck, [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) ve [25 CC0 bang](https://opengameart.org/content/25-cc0-bang-firework-sfx), CC0; taş, metal, savurma Ci, [400 Sounds Pack](https://ci.itch.io/400-sounds-pack), CC0; kazma ve kalp Freesound kayıtları, CC0. Kayıtlar kesildi ve seviyeleri eşitlendi.
