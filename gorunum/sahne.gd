@@ -12,6 +12,10 @@ var kamera: Camera2D
 var sabit_zoom := 0.0
 var ocak_kamera := false # görsel çekimi: kamera ocağa sabit
 var yazilar_acik := true
+var cekim = null # ara sahne kamerası: Vector3(x, y, yakınlık) piksel; null: oyunun kendi kamerası
+var ek := Callable() # ara sahnede eklenen çizim: (Kayit, parlak mı)
+var yol_goster := false # ara sahnede açık yolu gündüz de çizer
+var ek_isik: Array = [] # ara sahne ışıkları: [hücre, yarıçap, renk]
 var yazi_olcek := 1.0 # küçük pencerede dünya yazıları büyür
 var zaman := 0.0
 var _parca: Array = [] # {p, v, omur, ilk, renk, boy, yer}
@@ -151,6 +155,9 @@ func guncelle(dt: float) -> void:
 	var k := 1.0 - exp(-5.0 * dt)
 	kamera.position = kamera.position.lerp(h[0], k)
 	kamera.zoom = kamera.zoom.lerp(Vector2.ONE * float(h[1]), 1.0 - exp(-3.0 * dt))
+	if cekim != null:
+		kamera.position = Vector2(cekim.x, cekim.y)
+		kamera.zoom = Vector2(cekim.z, cekim.z)
 	_sarsinti = maxf(0.0, _sarsinti - dt * 14.0)
 	kamera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _sarsinti
 	for p: Dictionary in _parca:
@@ -233,7 +240,7 @@ func _tur_yaz(x: int, y: int) -> void:
 ## Sabit ışıklar (gün ışığı, ocak, fener, kule): yalnız biri değişince hesaplanır. Baret fenerleri gölgelendiricide.
 func _isik_guncelle() -> void:
 	var gun := gun_isigi()
-	var imza := [int(gun * 50.0), int(dunya.ocak_can / 5.0), dunya.yapilar.keys(), dunya.harita.karo.size()]
+	var imza := [int(gun * 50.0), int(dunya.ocak_can / 5.0), dunya.yapilar.keys(), dunya.harita.karo.size(), ek_isik.duplicate()]
 	if imza == _isik_imza:
 		return
 	_isik_imza = imza
@@ -410,7 +417,7 @@ func gun_isigi() -> float:
 
 ## [merkez (hücre), yarıçap, renk]
 func _isiklar_al() -> Array:
-	var l: Array = []
+	var l: Array = ek_isik.duplicate()
 	for c: Vector2i in dunya.yapilar:
 		var m := Dunya.merkez(c)
 		match dunya.yapilar[c]["tur"]:
@@ -421,7 +428,7 @@ func _isiklar_al() -> Array:
 			"matkap", "barut", "kapi", "yem":
 				l.append([m, 1.9, Color(0.36, 0.3, 0.24)])
 	var ates := clampf(dunya.ocak_can / dunya.ocak_max, 0.2, 1.0)
-	l.append([dunya.ocak_merkez(), 4.0 + ates * 2.0, Color(0.95, 0.56, 0.26)])
+	l.append([dunya.ocak_merkez(), 4.0 + ates * 2.0, Color(0.95, 0.56, 0.26) * (1.0 if dunya.ocak_can > 0.0 else 0.35)])
 	return l
 
 
@@ -452,6 +459,8 @@ func _nesne_ciz() -> void:
 	if dunya == null:
 		return
 	var c := Kayit.new(_nesne)
+	if ek.is_valid():
+		ek.call(c, false)
 	if _goruntu.position.y < 4.0 * H:
 		var hal := int(dunya.ocak_can / dunya.ocak_max < 0.7) + int(dunya.ocak_can / dunya.ocak_max < 0.4)
 		var om := dunya.ocak_merkez() * H
@@ -480,8 +489,10 @@ func _parlak_ciz() -> void:
 	if dunya == null:
 		return
 	var c := Kayit.new(_parlak)
+	if ek.is_valid():
+		ek.call(c, true)
 	_yuvalar_ciz(c)
-	if dunya.gece or dunya.kalan_sure() < 25.0:
+	if yol_goster or (cekim == null and (dunya.gece or dunya.kalan_sure() < 25.0)):
 		_yollar(c)
 	if _goruntu.position.y < 4.0 * H:
 		_ocak_ciz(c, true)
@@ -545,6 +556,8 @@ func _gok(x0: int, x1: int, y0: int, gun: float) -> void:
 	var g_alt := Renk.GECE_ALT.lerp(Renk.GUN_ALT, gun).lerp(Renk.AKSAM_ALT, aksam * 0.8)
 	_k.draw_polygon(PackedVector2Array([Vector2(sol, ust), Vector2(sag, ust), Vector2(sag, alt), Vector2(sol, alt)]),
 		PackedColorArray([g_ust, g_ust, g_alt, g_alt]))
+	if _goruntu.position.y < ust:      # dik ekrandaki ara sahne: gökyüzü yukarı sürer
+		_k.draw_rect(Rect2(sol, _goruntu.position.y - 40.0, sag - sol, ust - _goruntu.position.y + 41.0), g_ust)
 	if gun < 0.6:
 		var a := 1.0 - gun / 0.6
 		for k in 60:
@@ -628,9 +641,11 @@ func _isima_ciz() -> void:
 		var m := dunya.ocak_merkez() * H
 		var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
 		var parla := 0.85 + 0.1 * sin(zaman * 9.0) * sin(zaman * 5.3) + 0.05 * sin(zaman * 23.0)
+		var yanik: bool = dunya.ocak_can > 0.0
+		parla *= 1.0 if yanik else 0.2
 		c.parilti(m + Vector2(0, 6), 120.0 * (0.6 + 0.4 * oran), Color(1.0, 0.5, 0.16, 0.34 * parla))
 		c.parilti(m + Vector2(0, 8), 30.0, Color(1.0, 0.7, 0.3, 0.6 * parla))
-		for k in 7:             # bacadan çıkan korlar
+		for k in 7 if yanik else 0:             # bacadan çıkan korlar
 			var t := fmod(zaman * (0.35 + 0.06 * k) + k * 0.37, 1.0)
 			c.draw_rect(Rect2(m + Vector2(10 + sin(t * 5.0 + k * 2.1) * (4.0 + t * 12.0), -34 - t * (46.0 + k * 7.0)), Vector2(2, 2)), Color(1.0, 0.6, 0.2, (1.0 - t) * 0.9 * oran))
 	for h: Vector2i in dunya.yapilar:
@@ -730,7 +745,7 @@ func _yollar(c) -> void:
 		var yol: Array = yk[0]
 		if yk[1]:
 			_kesik_yol(c, yol, Color(Renk.YOL, Renk.YOL.a * nabiz), 4.0)
-		else:
+		elif cekim == null:
 			_kesik_yol(c, yol, Color(Renk.KEMIR_YOL, 0.5), 2.5)
 			for h: Vector2i in yol:
 				if dunya.harita.kati(h.x, h.y) and dunya.harita.gordu(h.x, h.y):
@@ -761,7 +776,7 @@ func _ocak_ciz(c, parlak: bool) -> void:
 	var m := dunya.ocak_merkez() * H
 	var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
 	if parlak:
-		for k in 5:           # beş dilli alev
+		for k in 5 if dunya.ocak_can > 0.0 else 0:           # beş dilli alev; ocak düşünce söner
 			var x := -8.0 + k * 4.0
 			var ah := (16.0 - absf(x) * 0.8) * (0.4 + 0.6 * oran) * (0.75 + 0.35 * sin(zaman * (11.0 + k * 1.7) + k * 2.0))
 			c.draw_colored_polygon(PackedVector2Array([m + Vector2(x - 4, 16), m + Vector2(x + sin(zaman * 8.0 + k) * 1.5, 16 - ah), m + Vector2(x + 4, 16)]), Renk.ATES)

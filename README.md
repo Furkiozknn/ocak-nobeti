@@ -83,6 +83,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.9.0`: kısa ara sahneler: köyün son ateşi, mağaraya açılan ilk yol, altıncı gece ve nöbetin iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.8.0`: yeni görünüm: dokulu toprak ve kaya, yuvarlak tünel kenarları, kayada kesilen fener ışığı, yeniden çizilmiş madenciler, yaratıklar, ocak ve gökyüzü. Telefon ve tablette belirgin biçimde daha akıcı.
 - `v0.7.0`: kazma, kırılan taş, tahta ve dolgu sesleri hazır ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.6.4`: tablette akıcılık: yapılar, yaratıklar, gökyüzü ve toprak toplu çiziliyor. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.

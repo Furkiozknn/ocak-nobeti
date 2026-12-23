@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.7.0 (22.12.2026: barut fıçısı, yeni müzik).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.8.0 (22.12.2026: barut fıçısı, yeni müzik).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -48,6 +48,8 @@
 **Tek kişi:** iki takımın tuşları da çalışır. Gece daha az yaratık gelir (×0,7).
 
 **Zorluk:** Normal ya da Kolay. Kolayda her üç yaratıktan biri gelmez ve ocağa hasar ×0,7.
+
+**Ara sahneler (0.9):** köy ve ocak (giriş; ilk tek kişilik nöbette bir kez, sonra menüde Hikâye), mağaraya açılan ilk yol, altıncı gece ve ilk yenilgi (birer kez), zafer (her seferinde). Kod `gorunum/ara_sahneler.gd`, bant ve yazı `gorunum/ara_sahne.gd`; kamera `sahne.cekim`, ek çizim `sahne.ek`, ışık `sahne.ek_isik`. Dokunma ya da tuş geçer; bayraklı otomatik koşularda oynamaz.
 
 **Görsel yön:** kömür karası yer altı, kehribar fener ışığı. Görülmemiş yer simsiyahtır. Yaratıklar karanlıkta yalnız turkuaz gözleriyle görünür. Palet tek yerde: `gorunum/renk.gd`.
 
@@ -131,3 +133,6 @@
 
 ## v0.8.0 (23.12.2026)
 - Yeni görünüm: dokulu toprak ve kaya, yuvarlak tünel kenarları, kayada kesilen fener ışığı, yeniden çizilmiş madenciler, yaratıklar, ocak ve gökyüzü. Telefon ve tablette belirgin biçimde daha akıcı.
+
+## v0.9.0 (23.12.2026)
+- Kısa ara sahneler: köyün son ateşi, mağaraya açılan ilk yol, altıncı gece ve nöbetin iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.

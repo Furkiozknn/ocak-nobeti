@@ -30,6 +30,8 @@ var _sure_sahne := 0
 
 var dokun: CanvasLayer # telefon tuşları
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
+var ara: CanvasLayer               # ara sahne bantları ve yazısı
+var sahneler
 
 
 func _ready() -> void:
@@ -61,6 +63,9 @@ func _ready() -> void:
 		return mod in ["menu", "duraklat"]
 	ortak.paylas = _paylas_metni
 	add_child(ortak)
+	ara = preload("res://gorunum/ara_sahne.gd").new()
+	add_child(ara)
+	sahneler = preload("res://gorunum/ara_sahneler.gd").new(self)
 	_yukle()
 	if _args.has("boyut"):
 		var b: PackedStringArray = str(_args["boyut"]).split("x")
@@ -119,7 +124,12 @@ func _istek(eylem: String, veri: Variant) -> void:
 	ses.cal("tik")
 	match eylem:
 		"kisi":
-			oyun_ac(int(veri))
+			if int(veri) == 1 and _args.is_empty() and ara.ilk("giris"):
+				sahneler.giris(oyun_ac.bind(1))
+			else:
+				oyun_ac(int(veri))
+		"hikaye":
+			sahneler.giris(_menuye_don)
 		"zorluk":
 			kolay = not kolay
 			arayuz.kolay = kolay
@@ -323,13 +333,25 @@ func _process(dt: float) -> void:
 		if _son_t >= 0.0:
 			_son_t -= dt
 			if _son_t < 0.0:
-				arayuz.oyun_sonu()
-				mod = "son"
+				if _args.is_empty() and not _oto and (dunya.kazandi or ara.ilk("yenilgi")):
+					sahneler.call("zafer" if dunya.kazandi else "yenilgi", _son_ekran)
+				else:
+					_son_ekran()
 	var t1 := Time.get_ticks_usec()
 	sahne.guncelle(dt)
 	_sure_sahne += Time.get_ticks_usec() - t1
 	ses.surekli(dunya, dt, mod == "oyun")
 	ses.muzik(not mod in ["menu", "oda"] and dunya.gece, dt)
+
+
+func _son_ekran() -> void:
+	arayuz.oyun_sonu()
+	mod = "son"
+
+
+## Tek kişilik nöbette bir kez oynayan ara sahne mi?
+func _bir_kez(ad: String) -> bool:
+	return oyuncu_sayisi == 1 and _args.is_empty() and not _oto and mod == "oyun" and ara.ilk(ad)
 
 
 func _olaylari_isle() -> void:
@@ -382,6 +404,8 @@ func _olaylari_isle() -> void:
 			"gece":
 				ses.cal("gece")
 				arayuz.buyuk_yazi("%d. Gece" % int(o["gun"]))
+				if int(o["gun"]) == Veri.GECE_SAYISI and _bir_kez("son_gece"):
+					sahneler.son_gece(func() -> void: _tuslar = {})
 			"sabah":
 				ses.cal("sabah")
 				arayuz.buyuk_yazi("%d. Gün" % int(o["gun"]))
@@ -424,6 +448,8 @@ func _olaylari_isle() -> void:
 			"yol_acildi":
 				ses.cal("yol")
 				arayuz.bildir("Bir mağaraya yol açtın! Gece buradan gelirler.", Renk.GOZ, 4.0)
+				if not dunya.gece and _bir_kez("yol"):
+					sahneler.yol(func() -> void: _tuslar = {}, o["p"])
 			"kazandi":
 				ses.cal("kazandi")
 				_oyun_bitti()

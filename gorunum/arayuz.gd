@@ -259,7 +259,8 @@ func _menu(e: Vector2) -> void:
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 132, g * 0.49, 46), "Zorluk: " + ("Kolay" if kolay else "Normal"), "zorluk", null, 20)
 	_dugme(Rect2(e.x * 0.5 + g * 0.01, y + 132, g * 0.49, 46), "Ses: " + (("Açık" if muzik_acik else "Müziksiz") if ses_acik else "Kapalı"), "ses", null, 20)
 	if not web:
-		_dugme(Rect2(e.x * 0.5 - g * 0.25, y + 246, g * 0.5, 38), "Çıkış", "cikis", null, 18)
+		_dugme(Rect2(e.x * 0.5 + g * 0.01, y + 246, g * 0.49, 38), "Çıkış", "cikis", null, 18)
+	_dugme(Rect2(e.x * 0.5 - g * (0.25 if web else 0.5), y + 246, g * 0.49, 38), "Hikâye", "hikaye", null, 18)
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 188, g, 48), "Nöbetçi odası  (köz: %d)" % int(kayit.get("koz", 0)), "oda", null, 22)
 	var en_iyi := int(kayit.get("en_iyi_gece", 0))
 	if en_iyi > 0:

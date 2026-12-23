@@ -2,6 +2,19 @@ extends RefCounted
 ## Türkçe metin -> İngilizcesi. Biçim dil.gd içinde anlatılır.
 
 const TABLO := [
+	["Geç", "Skip"], ["Hikâye", "Story"],
+	["Bu kış köyde sönmeyen tek ateş, kuyunun başındaki ocak. Altı gece daha yanmalı.", "This winter one fire is left in the village: the hearth above the mine. It must burn six more nights."],
+	["Onu besleyecek kömür de demir de aşağıda, toprağın içinde.", "The coal and iron that feed it are down there, inside the earth."],
+	["Orada uyuyanlar var. Ateşi sevmezler, kazma sesini hiç.", "Something sleeps there. It dislikes fire, and the sound of a pickaxe even more."],
+	["Kazdığın her tünel, gece onların yolu olur. Nöbet sende.", "Every tunnel you dig becomes their road at night. The watch is yours."],
+	["Kazman boşluğa değdi. Karanlıkta birileri gözünü açtı.", "Your pickaxe struck empty air. Somebody opened their eyes in the dark."],
+	["Bu tünel artık iki yönlü. Hava kararmadan kapat ya da üstüne kazık dik.", "This tunnel runs both ways now. Fill it or set spikes before dark."],
+	["Altıncı gece. Kuyunun dibinde ağır bir şey uyandı.", "The sixth night. Something heavy woke up at the bottom of the shaft."],
+	["Sabaha bu ateş kalırsa kış biter.", "If this fire lasts until morning, winter is over."],
+	["Altıncı sabah. Gözler birer birer söndü, ateş sönmedi.", "The sixth morning. The eyes went out one by one. The fire did not."],
+	["Közü ev ev taşıdılar. Köyde bacalar yeniden tütüyor.", "They carried the embers from house to house. The village chimneys smoke again."],
+	["Ateş söndü. Kuyunun başı gözlerle doldu.", "The fire is out. The mine mouth filled with eyes."],
+	["Külün altında bir avuç köz kaldı. Yarın gece yeniden yakılır.", "A handful of embers survived under the ash. Tomorrow night it burns again."],
 	["Açık", "On"],
 	["Kapalı", "Off"],
 	["açık", "on"],
