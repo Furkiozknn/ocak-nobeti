@@ -164,3 +164,16 @@
 
 ## v0.13.0 (23.12.2026)
 - İlk gün 55 saniyeye indi, ilk gece ilk dakikada gelir; sonraki günler biraz uzadı, toplam kazı süresi aynı.
+- Android paketi v0.13.0 (sürüm kodu 1, 24.12.2026) tablette eski paketin üstüne kuruldu, kayıt korundu; koşu, geri tuşu, ana ekrandan dönüş, ekran kapanması, zorla kapatma ve uçak kipinde açılış denendi, hata yok. APK 75,2 MB, AAB 54,1 MB. Mağaza metni ve görüntüleri `D:\Claude Code\android\ocak-nobeti\magaza` içinde, betik `magaza.mjs`.
+
+## Sonraki güncelleme (liste, 24.12.2026)
+
+23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
+
+- Ortak `market.gd` eski sürüm: sahip olunan ürünün sonraki kademesi kilitliyse ürün sönük ve "Kilitli" görünüyor. Yenisi `issiz-ada/gorunum/market.gd`.
+- Web menüsünde 960x540'ta "v0.13.0 · kaynaklar" satırı başlığın sonuna değiyor.
+- Seçili kurulabilir şeyin (Dolgu, Fener, Kıvılcım, Barut) altında tek cümlelik açıklama; kırılmayan kayaya vurunca "Bu kaya kırılmaz".
+- Uyarı bandı açık panelin ve ocak kutusunun üstüne geliyor: altına taşınsın.
+- Bütün yaratıklar ölünce "sabahı çağır"; nöbet sonunda sıradaki market hedefi; ilk 20 saniyede tek bir yaratık.
+- Kapı planı "3 gece atlat" gibi bir başarıyla da gelsin; Market düğmesi hep aynı renkte kalsın.
+- Telefonda yazılar küçük (13-21 birim, yaklaşık 7-10 dp).
