@@ -36,7 +36,9 @@ survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; Tu
 | Yem (közle açılır) | 1 taş, 2 kömür | Yaratıklar durup yer |
 | Matkap (közle açılır) | 3 demir, 2 kömür | Baktığın yöne kendi kazar |
 
-Her oyun köz bırakır; menüdeki Nöbetçi odasında kalıcı yapı planları ve başlangıç kolaylıkları alınır.
+**Market:** her nöbet köz bırakır (atlatılan gece, yenilen yaratık, zafer). Köz menüdeki ya da oyun sonundaki markette harcanır.
+Standart ürünler (taş, kömür, demir, kristal, kiler, uzun fitil, ateş tuğlası, sıcak çorba) ve oyuna özel ürünler (kapı, yem ve matkap planı,
+sıkı barut, bakır bobin, köyün horozu, son kor, baretler, yeşil alev) var. Her ürünün seviye kilidi ve alım sınırı bulunur; gerçek para yoktur.
 
 Patlama sana da zarar verir. Çöken tünel sabah yeniden kazılır.
 
@@ -83,6 +85,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.11.0`: market açıldı: 18 ürün, seviye kilidi ve alım sınırı var, közle alınır. Yeni: son kor, köyün horozu, bakır bobin, sıkı barut, sıcak çorba, baretler ve yeşil alev. Nöbetçi odasında aldıkların ve közün durur.
 - `v0.10.0`: gerçek ses kayıtları: kayaya vuran kazma, damlayan su ve gece mağara uğultusu, ocağın ateşi, ok atan kule, yaratık sesleri, barut patlaması ve yükseltmede örs.
 - `v0.9.0`: kısa ara sahneler: köyün son ateşi, mağaraya açılan ilk yol, altıncı gece ve nöbetin iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.8.0`: yeni görünüm: dokulu toprak ve kaya, yuvarlak tünel kenarları, kayada kesilen fener ışığı, yeniden çizilmiş madenciler, yaratıklar, ocak ve gökyüzü. Telefon ve tablette belirgin biçimde daha akıcı.

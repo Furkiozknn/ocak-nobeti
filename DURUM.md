@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.10.0 (23.12.2026: ara sahneler).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.11.0 (23.12.2026: market).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -141,3 +141,11 @@
 
 - `ses/` 28 yeni OGG (~410 KB), kaynak `ses/KAYNAK.txt`. `surekli()` üç ortam döngüsünü yönetir (gece mağara, gündüz damla, ocağa yakınken ateş). Kodla kalanlar: cevher, kristal, yetmez, gece, sabah, bayılma, yükselme, bitiş tınıları.
 - `cal()` dizi verilen sesten her seferinde birini seçer. Sesli kayıtla düzeylere bakıldı; kulakla dinlenmedi.
+
+## v0.11.0 (23.12.2026): market
+- "Nöbetçi odası" kalktı, yerine ortak `gorunum/market.gd` geldi (bütün Godot oyunlarında aynı dosya). Ürünler `Veri.MARKET`, eşikler `Veri.MARKET_ESIK`.
+- Para köz (`kayit["koz"]`, yeri değişmedi). Seviye puanı `kayit["puan"]`: gece 10, yaratık 1, zafer 30. Alınanlar `kayit["al"]`, takılanlar `kayit["sec"]`.
+- Eski kayıt `Veri.kayit_tasi` ile taşınır: `oda` listesi `al` olur, puan o güne kadar kazanılan közden hesaplanır.
+- Tek seferlikler (`"tek"`) nöbet başlarken çantadan düşer; kalıcılar `Dunya.kalici` ile gelir, etkisi `guc(id)` ile okunur. İki kişide ikisine de işler (aynı takım).
+- Deneme: `--mod=market [--sekme=1]` ekran görüntüsü, `--dolu` bütün ürünlerle oyun.
+- Bot (beceri 0,45; 8 harita): ürünsüz 7, bütün ürünlerle 8 kurtuluş; nöbet başına yaklaşık 12 köz ve 145 puan.

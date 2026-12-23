@@ -49,15 +49,56 @@ const YEM_R := 0.75
 const MATKAP_ARA := 1.6
 const MATKAP_UZUN := 9 # en çok bu kadar hücre kazar
 
-# Nöbetçi odası: köz her nöbetin sonunda kazanılır, alınanlar bütün nöbetlerde kalır.
-const ODA := [
-	{"id": "kapi", "ad": "Kapı planı", "koz": 4, "not": "Yeni yapı: sen geçersin, yaratık geçemez"},
-	{"id": "yem", "ad": "Yem tarifi", "koz": 5, "not": "Yeni yapı: yaratıklar durup yer, vurmaya vakit kalır"},
-	{"id": "matkap", "ad": "Matkap planı", "koz": 7, "not": "Yeni yapı: baktığın yöne kendi kazar"},
-	{"id": "kiler", "ad": "Kiler", "koz": 3, "not": "Her nöbete 5 taş, 3 kömür, 1 demirle başlarsın"},
-	{"id": "tugla", "ad": "Ateş tuğlası", "koz": 6, "not": "Ocağın canı 100 yerine 125"},
-	{"id": "lamba", "ad": "Uzun fitil", "koz": 4, "not": "Baret fenerin daha uzağı aydınlatır"},
+# Market: köz her nöbetin sonunda kazanılır. "tek" olanlar bir sonraki nöbette harcanır, ötekiler kalıcıdır.
+const MARKET := [
+	{"id": "heybe", "ad": "Taş heybesi", "acik": "Nöbete 6 taş fazla ile başlarsın.", "fiyat": 1, "sev": 1, "sinir": 2, "tek": true},
+	{"id": "cuval", "ad": "Kömür çuvalı", "acik": "Nöbete 5 kömür fazla ile başlarsın.", "fiyat": 1, "sev": 1, "sinir": 2, "tek": true},
+	{"id": "kiler", "ad": "Kiler", "acik": "Kalıcı: her nöbete 5 taş, 3 kömür, 1 demirle başlarsın.", "fiyat": 3, "sev": 1, "sinir": 1},
+	{"id": "kulce", "ad": "Demir külçe", "acik": "Nöbete 4 demir fazla ile başlarsın.", "fiyat": 2, "sev": 2, "sinir": 2, "tek": true},
+	{"id": "lamba", "ad": "Uzun fitil", "acik": "Kalıcı: baret fenerin daha uzağı aydınlatır.", "fiyat": 4, "sev": 2, "sinir": 1},
+	{"id": "tugla", "ad": "Ateş tuğlası", "acik": "Kalıcı: her kademe ocağın canını 25 artırır.", "fiyat": [6, 10], "sev": [2, 5], "sinir": 2},
+	{"id": "kese", "ad": "Kristal kesesi", "acik": "Nöbete 1 kristal ile başlarsın.", "fiyat": 3, "sev": 3, "sinir": 2, "tek": true},
+	{"id": "corba", "ad": "Sıcak çorba", "acik": "Kalıcı: bayılınca 5 yerine 3 saniyede ayağa kalkarsın.", "fiyat": 6, "sev": 3, "sinir": 1},
+	{"id": "kapi", "ad": "Kapı planı", "acik": "Yeni yapı: sen geçersin, yaratık geçemez.", "fiyat": 4, "sev": 1, "sinir": 1, "ozel": true},
+	{"id": "yem", "ad": "Yem tarifi", "acik": "Yeni yapı: yaratıklar durup yer, vurmaya vakit kalır.", "fiyat": 5, "sev": 2, "sinir": 1, "ozel": true},
+	{"id": "matkap", "ad": "Matkap planı", "acik": "Yeni yapı: baktığın yöne kendi kazar. 2. kademede 9 yerine 14 hücre.", "fiyat": [7, 9], "sev": [3, 5], "sinir": 2, "ozel": true},
+	{"id": "sikibarut", "ad": "Sıkı barut", "acik": "Kalıcı: barut fıçısı yarı yarıya daha güçlü patlar.", "fiyat": 9, "sev": 4, "sinir": 1, "ozel": true},
+	{"id": "bobin", "ad": "Bakır bobin", "acik": "Kalıcı: kıvılcım kulesi dörtte bir daha uzağa yetişir.", "fiyat": 9, "sev": 5, "sinir": 1, "ozel": true},
+	{"id": "horoz", "ad": "Köyün horozu", "acik": "Kalıcı: erken öter, her gece 5 saniye kısalır.", "fiyat": 12, "sev": 6, "sinir": 1, "ozel": true},
+	{"id": "kor", "ad": "Son kor", "acik": "Kalıcı: sönen ocak nöbette bir kez 30 canla yeniden tutuşur.", "fiyat": 16, "sev": 7, "sinir": 1, "ozel": true},
+	{"id": "baret_mavi", "ad": "Mavi baret", "acik": "Görünüş: kazıcı mavi baret takar.", "fiyat": 8, "sev": 2, "sinir": 1, "ozel": true, "grup": "baret"},
+	{"id": "baret_yosun", "ad": "Yosun baret", "acik": "Görünüş: kazıcı yeşil baret takar.", "fiyat": 8, "sev": 4, "sinir": 1, "ozel": true, "grup": "baret"},
+	{"id": "alev_yesil", "ad": "Bakır tozu", "acik": "Görünüş: ocak yeşil alevle yanar.", "fiyat": 10, "sev": 3, "sinir": 1, "ozel": true, "grup": "alev"},
 ]
+const MARKET_ESIK := [25, 80, 180, 320, 500, 750, 1050] # 2-8. seviye için gereken puan
+const PUAN_GECE := 10 # atlatılan gece; yenilen her yaratık 1 puan
+const PUAN_ZAFER := 30
+const TUGLA_CAN := 25.0
+const CORBA_SURE := 3.0
+const MATKAP_UZUN_2 := 14
+const SIKI_BARUT := 1.5
+const BOBIN_MENZIL := 1.25
+const HOROZ_SN := 5.0
+const KOR_CAN := 30.0
+
+
+## v0.10 ve öncesinin kaydı: "oda" listesi markete taşınır, seviye puanı o güne kadar kazanılan közden çıkarılır.
+static func kayit_tasi(k: Dictionary) -> void:
+	if not k.has("koz"): # köz yokken oynayanlar geçmiş başarıları için alır
+		k["koz"] = int(k.get("en_iyi_gece", 0)) + 3 * int(k.get("zafer", 0))
+	var harcanan := 0
+	if k.get("oda") is Array:
+		var al: Dictionary = k["al"] if k.get("al") is Dictionary else {}
+		for u: Dictionary in MARKET:
+			if u["id"] in k["oda"]:
+				al[u["id"]] = maxi(1, int(al.get(u["id"], 0)))
+				harcanan += int(u["fiyat"][0] if u["fiyat"] is Array else u["fiyat"])
+		k["al"] = al
+		k.erase("oda")
+	if not k.has("puan"):
+		k["puan"] = PUAN_GECE * (int(k["koz"]) + harcanan)
+
+
 const KAZIK_HASAR := 1.0
 const KAZIK_ARA := 0.5
 const KAZIK_OMUR := 14

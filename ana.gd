@@ -29,6 +29,7 @@ var _sure_sahne := 0
 
 
 var dokun: CanvasLayer # telefon tuşları
+var market: CanvasLayer            # menüde ve oyun sonunda közle alışveriş
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 var ara: CanvasLayer               # ara sahne bantları ve yazısı
 var sahneler
@@ -63,13 +64,14 @@ func _ready() -> void:
 		"rubberduck · 25 CC0 bang, 80 CC0 creature SFX · opengameart.org · CC0", "NoisyRedFox, Anthousai, newagesoup, Bertsz, MickBoere · Freesound · CC0"]
 	ortak.menude = func() -> bool:
 		ortak.kose.y = 0.0 if mod == "menu" else 1.0 # duraklatmada malzeme sayacını örtmesin
-		return mod in ["menu", "duraklat"]
+		return mod in ["menu", "duraklat"] and not market.acik
 	ortak.paylas = _paylas_metni
 	add_child(ortak)
 	ara = preload("res://gorunum/ara_sahne.gd").new()
 	add_child(ara)
 	sahneler = preload("res://gorunum/ara_sahneler.gd").new(self)
 	_yukle()
+	_market_kur()
 	if _args.has("boyut"):
 		var b: PackedStringArray = str(_args["boyut"]).split("x")
 		get_window().size = Vector2i(int(b[0]), int(b[1]))
@@ -103,12 +105,11 @@ func oyun_ac(kisi: int, tohum: int = -1) -> void:
 	oyuncu_sayisi = kisi
 	dunya = Dunya.new()
 	dunya.kolay = kolay
-	if _args.has("oda"): # --oda: bütün planlar açık
-		for o: Dictionary in Veri.ODA:
-			dunya.kalici[o["id"]] = true
+	if _args.has("dolu"): # --dolu: marketteki her şey alınmış
+		for u: Dictionary in Veri.MARKET:
+			dunya.kalici[u["id"]] = u["sinir"]
 	elif not _oto and not _args.has("tikla"):
-		for id: String in kayit.get("oda", []):
-			dunya.kalici[id] = true
+		dunya.kalici = _getirilen()
 	dunya.kur(tohum if tohum >= 0 else randi() % 100000, kisi)
 	sahne.yazilar_acik = true
 	sahne.kur(dunya)
@@ -157,16 +158,10 @@ func _istek(eylem: String, veri: Variant) -> void:
 		"tekrar":
 			oyun_ac(oyuncu_sayisi)
 		"menu":
-			if mod == "oda":
-				mod = "menu"
-				arayuz.mod = "menu"
-			else:
-				_menuye_don()
-		"oda":
-			mod = "oda"
-			arayuz.mod = "oda"
-		"oda_al":
-			_oda_al(str(veri))
+			_menuye_don()
+		"market":
+			arayuz.visible = false
+			market.ac()
 		"sec_yapi":
 			if mod == "oyun":
 				_tek_atim[int(veri[0])]["sec_no"] = int(veri[1])
@@ -181,15 +176,45 @@ func _istek(eylem: String, veri: Variant) -> void:
 						break
 
 
-func _oda_al(id: String) -> void:
-	var alinan: Array = kayit.get("oda", [])
-	for o: Dictionary in Veri.ODA:
-		if o["id"] == id and not id in alinan and int(kayit.get("koz", 0)) >= int(o["koz"]):
-			kayit["koz"] = int(kayit["koz"]) - int(o["koz"])
-			alinan.append(id)
-			kayit["oda"] = alinan
-			ses.cal("yukseldi")
-			_kaydet()
+# ---------------------------------------------------------------- market
+
+func _market_kur() -> void:
+	market = preload("res://gorunum/market.gd").new()
+	market.urunler = Veri.MARKET
+	market.depo = kayit
+	market.para_anahtar = "koz"
+	market.para_adi = "köz"
+	market.esikler = Veri.MARKET_ESIK
+	market.puan = func() -> int: return int(kayit["puan"])
+	market.para_yolu = "Atlattığın her gece ve yendiğin yaratıklar köz bırakır."
+	market.puan_yolu = "Atlatılan gece 10, yenilen yaratık 1, zafer 30 puan. Seviye yükseldikçe yeni ürün açılır."
+	market.kaydet = _kaydet
+	market.renk = {"zemin": Color(0.09, 0.08, 0.09), "kart": Color(0.16, 0.135, 0.125), "kenar": Color(0.42, 0.33, 0.24), "yazi": Renk.YAZI,
+		"soluk": Color(0.78, 0.73, 0.66), "vurgu": Renk.ISIK, "uyari": Color(1.0, 0.5, 0.42)}
+	market.ses = func(ad: String) -> void: ses.cal({"al": "yukseldi", "olmaz": "yetmez", "tus": "tik"}[ad])
+	market.simge = arayuz.urun_ciz
+	market.kapaninca = func() -> void:
+		arayuz.visible = true
+		_gorunus()
+	arayuz.market = market
+	_gorunus()
+	add_child(market)
+
+
+func _gorunus() -> void:
+	sahne.baret = market.secili("baret")
+	sahne.alev = market.secili("alev")
+
+
+## Nöbete götürülenler: tek seferlikler çantadan çıkar.
+func _getirilen() -> Dictionary:
+	var c := {}
+	for u: Dictionary in Veri.MARKET:
+		var n: int = market.kullan(u["id"]) if u.get("tek", false) else market.adet(u["id"])
+		if n > 0:
+			c[u["id"]] = n
+	_kaydet()
+	return c
 
 
 # ---------------------------------------------------------------- girdi
@@ -206,7 +231,7 @@ func _tus_kodu(e: InputEventKey) -> int:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not (e is InputEventKey):
+	if not (e is InputEventKey) or market.acik:
 		return
 	var k := _tus_kodu(e)
 	if e.pressed and not e.echo:
@@ -241,9 +266,6 @@ func _tus_eylemi(k: int) -> void:
 		"menu":
 			if k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 				_istek("kisi", 1)
-		"oda":
-			if k == KEY_ESCAPE:
-				_istek("menu", null)
 		"oyun":
 			if k == KEY_ESCAPE:
 				mod = "duraklat"
@@ -308,7 +330,7 @@ func _girdiler() -> Array:
 func _process(dt: float) -> void:
 	arayuz.dokunmatik = dokun.aktif
 	dt = minf(dt, 0.05)
-	if mod in ["menu", "oda"]:
+	if mod == "menu":
 		dunya.adim(dt, [_menu_bot.girdi(dunya, 0, dt)])
 		for o: Dictionary in dunya.olaylar:
 			if o["tur"] in ["kazdi", "oldu", "kule"]:
@@ -344,7 +366,7 @@ func _process(dt: float) -> void:
 	sahne.guncelle(dt)
 	_sure_sahne += Time.get_ticks_usec() - t1
 	ses.surekli(dunya, dt, mod == "oyun")
-	ses.muzik(not mod in ["menu", "oda"] and dunya.gece, dt)
+	ses.muzik(mod != "menu" and dunya.gece, dt)
 
 
 func _son_ekran() -> void:
@@ -454,6 +476,9 @@ func _olaylari_isle() -> void:
 				arayuz.bildir("Bir mağaraya yol açtın! Gece buradan gelirler.", Renk.GOZ, 4.0)
 				if not dunya.gece and _bir_kez("yol"):
 					sahneler.yol(func() -> void: _tuslar = {}, o["p"])
+			"kor":
+				ses.cal("yukseldi", 0.8)
+				arayuz.bildir("Son kor tutuştu: ocak yeniden yanıyor!", Renk.ISIK, 4.0)
 			"kazandi":
 				ses.cal("kazandi")
 				_oyun_bitti()
@@ -469,7 +494,10 @@ func _oyun_bitti() -> void:
 	if dunya.kazandi:
 		kayit["zafer"] = int(kayit.get("zafer", 0)) + 1
 	arayuz.koz_kazanc = dunya.koz_kazanci()
-	kayit["koz"] = int(kayit.get("koz", 0)) + arayuz.koz_kazanc
+	market.para_ekle(arayuz.koz_kazanc)
+	var eski := int(kayit["puan"])
+	kayit["puan"] = eski + dunya.nobet_puani()
+	arayuz.yeni_urun = market.acilanlar(eski, int(kayit["puan"]))
 	_kaydet()
 
 
@@ -492,8 +520,7 @@ func _yukle() -> void:
 			var v: Variant = JSON.parse_string(f.get_as_text())
 			if v is Dictionary:
 				kayit = v
-	if not kayit.has("koz"): # eski oyuncular geçmiş başarıları için köz alır
-		kayit["koz"] = int(kayit.get("en_iyi_gece", 0)) + 3 * int(kayit.get("zafer", 0))
+	Veri.kayit_tasi(kayit)
 	ses.acik = bool(kayit.get("ses", true))
 	ses.muzik_acik = bool(kayit.get("muzik", true))
 	arayuz.muzik_acik = ses.muzik_acik
@@ -508,11 +535,11 @@ func _yukle() -> void:
 func _otomatik_baslat() -> void:
 	ses.acik = false
 	var m: String = _args.get("mod", "oyun")
-	if m == "oda": # nöbetçi odası ekranı
-		kayit["koz"] = 9
-		kayit["oda"] = ["kapi", "tugla"]
-		arayuz.kayit = kayit
-		_istek("oda", null)
+	if m == "market": # --sekme=1: özel ürünler. Kayda yazmaz.
+		_oto = true
+		kayit.merge({"koz": 9, "puan": 150, "gor": 2, "al": {"kapi": 1, "tugla": 1, "heybe": 2, "baret_mavi": 1}, "sec": {"baret": "baret_mavi"}}, true)
+		arayuz.visible = false
+		market.ac(int(_args.get("sekme", "0")))
 		await _bekle(1.0)
 		_ekran_al()
 		return

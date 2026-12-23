@@ -25,6 +25,7 @@ func _init() -> void:
 	_yaratiklar()
 	_yapilar()
 	_yeni_yapilar()
+	_market()
 	_dongu()
 	if OS.get_environment("HIZLI") != "1": # HIZLI=1: bot oyunları atlanır
 		_botlar()
@@ -395,10 +396,10 @@ func _yeni_yapilar() -> void:
 	var d := _yeni()
 	dogru(d.acik_yapilar.size() == 6 and not d.yapi_kur(0, "kapi"), "kilitli yapı kurulmaz")
 	var e := Dunya.new()
-	for o: Dictionary in Veri.ODA:
-		e.kalici[o["id"]] = true
+	for id: String in ["kapi", "yem", "matkap", "kiler", "tugla", "lamba"]:
+		e.kalici[id] = 1
 	e.kur(5, 1)
-	dogru(e.acik_yapilar.size() == 9 and e.ocak_can == 125.0 and int(e.canta["tas"]) == 5, "oda eşyaları nöbete taşınır")
+	dogru(e.acik_yapilar.size() == 9 and e.ocak_can == 125.0 and int(e.canta["tas"]) == 5, "marketten alınanlar nöbete taşınır")
 	_sur(e, 0.1, [{"sec_no": 7}])
 	dogru(int(e.oyuncular[0]["secili"]) == 7, "çubuğa dokununca yapı seçilir")
 	# Kapı: sürüngen geçemez, kemirgen kemirir, oyuncu geçer.
@@ -439,7 +440,7 @@ func _yeni_yapilar() -> void:
 	dogru("yem_bitti" in olay and (e.yaratiklar.is_empty() or e.yaratiklar[0]["p"].x > kc.x + 2.0), "yem bitince yürür")
 	# Matkap: baktığı yöne kazar, cevheri toplar.
 	var f := Dunya.new()
-	f.kalici = {"matkap": true}
+	f.kalici = {"matkap": 1}
 	f.kur(5, 1)
 	f.canta = {"tas": 0, "komur": 2, "demir": 3, "kristal": 0}
 	var mc := Vector2i(Veri.OCAK.x, Veri.YUZEY + 2)
@@ -466,7 +467,81 @@ func _yeni_yapilar() -> void:
 	g.gun = 6
 	g.kazandi = true
 	g.sayac["oldurulen"] = 31
-	dogru(g.koz_kazanci() == 11, "köz kazancı")
+	dogru(g.koz_kazanci() == 11 and g.nobet_puani() == 60 + 31 + 30, "köz ve seviye puanı kazancı")
+
+
+func _market() -> void:
+	var m = load("res://gorunum/market.gd").new()
+	var puan := [0]
+	var yazildi := [0]
+	m.urunler = Veri.MARKET
+	m.esikler = Veri.MARKET_ESIK
+	m.para_anahtar = "koz"
+	m.puan = func() -> int: return puan[0]
+	m.kaydet = func() -> void: yazildi[0] += 1
+	var kimlik := {}
+	for u: Dictionary in Veri.MARKET:
+		kimlik[u["id"]] = true
+		if u["fiyat"] is Array:
+			dogru(u["fiyat"].size() == u["sinir"] and u["sev"].size() == u["sinir"], "kademeler tam: " + str(u["id"]))
+	dogru(kimlik.size() == Veri.MARKET.size(), "ürün kimlikleri tek")
+	m.depo = {"koz": 5.0} # kayıttan gelen sayı ondalıklıdır
+	dogru(m.al("heybe") and m.al("heybe") and m.para() == 3 and yazildi[0] == 2 and m.engel(m.urun("heybe")) == "sinir" and not m.al("heybe"), "elde en çok iki heybe")
+	dogru(m.engel(m.urun("kapi")) == "para" and not m.al("kapi") and m.para() == 3, "köz yetmezse alınmaz")
+	m.para_ekle(100)
+	dogru(m.engel(m.urun("matkap")) == "sev" and not m.al("matkap") and m.para() == 103, "seviye kilidi köz olsa da durdurur")
+	puan[0] = Veri.MARKET_ESIK[1]
+	dogru(m.sev() == 3 and m.al("matkap") and m.engel(m.urun("matkap")) == "sev" and m.para() == 96, "seviye gelince açılır, 2. kademe kilitli kalır")
+	dogru(m.al("baret_mavi") and m.secili("baret") == "baret_mavi" and m.al("alev_yesil") and m.secili("alev") == "alev_yesil", "görünüş alınınca takılır")
+	m.tak("baret_mavi")
+	dogru(m.secili("baret") == "" and m.kullan("heybe") == 2 and m.adet("heybe") == 0 and m.adet("matkap") == 1, "çıkarma ve tek seferlik harcama")
+	m.free()
+	# Eski kayıt: köz ve alınan planlar durur, puan geçmişten hesaplanır.
+	var k: Dictionary = JSON.parse_string('{"en_iyi_gece":6,"koz":2,"zafer":1,"oda":["kapi","tugla"],"ses":true}')
+	Veri.kayit_tasi(k)
+	dogru(int(k["koz"]) == 2 and k["al"] == {"kapi": 1, "tugla": 1} and int(k["puan"]) == 120 and not k.has("oda") and k["ses"], "eski oda kaydı markete taşınır (%s)" % str(k))
+	k["puan"] = 500
+	Veri.kayit_tasi(k)
+	dogru(int(k["puan"]) == 500, "taşıma bir kez olur")
+	var k2 := {"en_iyi_gece": 4, "zafer": 1}
+	Veri.kayit_tasi(k2)
+	var k3 := {}
+	Veri.kayit_tasi(k3)
+	dogru(k2["koz"] == 7 and k2["puan"] == 70 and k3["koz"] == 0 and k3["puan"] == 0, "közden önceki ve boş kayıt")
+	# Etkiler.
+	var sade := _yeni()
+	var d := Dunya.new()
+	d.kalici = {"heybe": 2, "cuval": 1, "kulce": 1, "kese": 2, "kiler": 1, "tugla": 2, "horoz": 1, "kor": 1, "corba": 1, "sikibarut": 1, "bobin": 1, "matkap": 2}
+	d.kur(5, 2)
+	dogru(d.canta == {"tas": 17, "komur": 8, "demir": 5, "kristal": 2} and d.ocak_max == 150.0 and d.ocak_can == 150.0, "getirilen malzeme (%s)" % str(d.canta))
+	dogru(sade.canta["tas"] == 0 and sade.ocak_max == Veri.OCAK_CAN and sade.gece_sure == Veri.GECE and not sade.kor_var, "market boşsa oyun aynı")
+	d.gece = true
+	d.saat = 0.0
+	dogru(is_equal_approx(d.kalan_sure(), Veri.GECE - 5.0) and d.matkap_uzun() == 14 and sade.matkap_uzun() == 9, "horoz geceyi kısaltır, matkap uzar")
+	d.ocak_can = -3.0
+	var olay := _sur(d, 0.05, [{}, {}])
+	dogru("kor" in olay and d.ocak_can == Veri.KOR_CAN and not d.bitti, "son kor ocağı bir kez kurtarır")
+	d.ocak_can = -3.0
+	_sur(d, 0.05, [{}, {}])
+	dogru(d.bitti and not d.kazandi, "ikinci sönüşte oyun biter")
+	# Fıçı 7 yerine 10,5; kule 4,5 yerine 5,6 hücre; bayılma 5 yerine 3 saniye.
+	for w: Dictionary in [{}, {"sikibarut": 1, "bobin": 1, "corba": 1}]:
+		var b := Dunya.new()
+		b.kalici = w
+		b.kur(5, 1)
+		b.gece = true
+		b._yaratik_cikar("dev", 0)
+		var c := Vector2i(Veri.OCAK.x, Veri.YUZEY + 2)
+		b.yaratiklar[0]["p"] = Dunya.merkez(c)
+		b.oyuncular[0]["p"] = Dunya.merkez(c)
+		b.oyuncular[0]["can"] = 1
+		b._patla(c)
+		dogru(is_equal_approx(b.yaratiklar[0]["can"], 40.0 - (7.0 if w.is_empty() else 10.5)) and b.oyuncular[0]["baygin_t"] == (5.0 if w.is_empty() else 3.0), "sıkı barut ve çorba")
+		b.yaratiklar[0]["p"] = Dunya.merkez(c) + Vector2(5.0, 0)
+		b.yapilar = {c: {"tur": "kule", "omur": 1, "t": 0.0}}
+		b.olaylar = []
+		b._yapilar_adim(0.01)
+		dogru((b.olaylar.size() == 1) == not w.is_empty(), "bobin menzili")
 
 
 func _botlar() -> void:

@@ -6,7 +6,9 @@ const Kayit = preload("res://gorunum/kayit.gd")      # tek çizimde toplama
 signal istek(eylem: String, veri: Variant)
 
 var koz_kazanc := 0 # biten nöbetten kazanılan
-var mod := "menu" # menu, oda, oyun, duraklat, son
+var mod := "menu" # menu, oyun, duraklat, son
+var market: CanvasLayer
+var yeni_urun: Array = [] # biten nöbette kilidi açılan ürünler
 var dunya: Dunya
 var ses_acik := true
 var muzik_acik := true
@@ -178,7 +180,12 @@ static func sure_yazi(t: float) -> String:
 
 ## Küçük kaynak simgesi.
 func _kaynak_simge(m: Vector2, tur: String, r: float) -> void:
-	var _k := Kayit.new(self)
+	var k := Kayit.new(self)
+	_kaynak_ciz(k, m, tur, r)
+	k.bas(self)
+
+
+static func _kaynak_ciz(_k: Kayit, m: Vector2, tur: String, r: float) -> void:
 	var c: Color = Renk.CANTA[tur]
 	match tur:
 		"tas":
@@ -191,8 +198,6 @@ func _kaynak_simge(m: Vector2, tur: String, r: float) -> void:
 			_k.draw_rect(Rect2(m - Vector2(r * 0.6, r * 0.55), Vector2(r * 1.2, r * 0.3)), c.lightened(0.35))
 		"kristal":
 			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r * 1.2), m + Vector2(r * 0.7, 0), m + Vector2(0, r * 1.1), m + Vector2(-r * 0.7, 0)]), c)
-	_k.draw_arc(m, r * 1.25, 0.0, TAU, 16, Color(Renk.MUREKKEP, 0.0), 1.0)
-	_k.bas(self)
 
 
 func _bedel_yaz(p: Vector2, bedel: Dictionary, boy: int, ara := 44.0) -> void:
@@ -212,8 +217,6 @@ func _draw() -> void:
 	match mod:
 		"menu":
 			_menu(ekran)
-		"oda":
-			_oda(ekran)
 		"oyun":
 			_hud(ekran)
 		"duraklat":
@@ -261,7 +264,8 @@ func _menu(e: Vector2) -> void:
 	if not web:
 		_dugme(Rect2(e.x * 0.5 + g * 0.01, y + 246, g * 0.49, 38), "Çıkış", "cikis", null, 18)
 	_dugme(Rect2(e.x * 0.5 - g * (0.25 if web else 0.5), y + 246, g * 0.49, 38), "Hikâye", "hikaye", null, 18)
-	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 188, g, 48), "Nöbetçi odası  (köz: %d)" % int(kayit.get("koz", 0)), "oda", null, 22)
+	var alinir: bool = market.alinir_var()
+	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 188, g, 48), "Market  ·  %d köz" % market.para(), "market", null, 22, alinir)
 	var en_iyi := int(kayit.get("en_iyi_gece", 0))
 	if en_iyi > 0:
 		var zafer := int(kayit.get("zafer", 0))
@@ -272,34 +276,6 @@ func _menu(e: Vector2) -> void:
 	else:
 		_yazi(Vector2(0, e.y - 50), "Kazıcı: W A S D, Boşluk vur, Q seç, E kur, R patlat      Bekçi: oklar, Enter vur, Sağ Shift seç, Sağ Ctrl kur, Sağ Alt patlat", 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 		_yazi(Vector2(0, e.y - 22), "Tek kişide iki takım da çalışır. Ocaktayken 1-4 ile yükselt. Esc duraklatır.", 17, Renk.SOLUK, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
-
-
-## Kalıcı ilerleme: közle yeni yapılar ve başlangıç kolaylıkları açılır.
-func _oda(e: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, e), Color(Renk.KARA, 0.72))
-	var r := Rect2(e.x * 0.5 - 470, e.y * 0.5 - 290, 940, 580)
-	_panel(r)
-	_yazi(Vector2(r.position.x, r.position.y + 52), "Nöbetçi odası", 36, Renk.ISIK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8)
-	var koz := int(kayit.get("koz", 0))
-	_yazi(Vector2(r.position.x, r.position.y + 86), "Közün: %d  ·  atlattığın her gece ve yendiğin yaratıklar köz bırakır, alınanlar hep kalır" % koz, 17, Renk.YAZI, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
-	var alinan: Array = kayit.get("oda", [])
-	for k in Veri.ODA.size():
-		var o: Dictionary = Veri.ODA[k]
-		var q := Rect2(r.position.x + 30 + (k % 2) * 445, r.position.y + 112 + (k / 2) * 126, 435, 112)
-		var var_mi: bool = o["id"] in alinan
-		_kutu(q, Color(0.2, 0.17, 0.16), Renk.PANEL_KENAR if var_mi else Color(1, 1, 1, 0.08), 2 if var_mi else 1, 9)
-		if k < 3:
-			_yapi_simge(q.position + Vector2(28, 32), o["id"])
-		else:
-			draw_circle(q.position + Vector2(28, 32), 10.0, Color(Renk.ATES, 0.35))
-			draw_circle(q.position + Vector2(28, 32), 6.0, Renk.ATES_UC if var_mi else Renk.ATES)
-		_yazi(q.position + Vector2(52, 34), o["ad"], 21, Renk.YAZI)
-		_yazi(q.position + Vector2(14, 90), o["not"], 15, Renk.SOLUK, 410)
-		if var_mi:
-			_yazi(q.position + Vector2(290, 34), "Alındı", 19, Renk.ISIK, 130, HORIZONTAL_ALIGNMENT_CENTER)
-		else:
-			_dugme(Rect2(q.position + Vector2(290, 12), Vector2(130, 42)), "%d köz" % int(o["koz"]), "oda_al", o["id"], 19, koz >= int(o["koz"]), koz >= int(o["koz"]))
-	_dugme(Rect2(e.x * 0.5 - 110, r.end.y - 72, 220, 48), "Geri", "menu", null, 22)
 
 
 func _hud(e: Vector2) -> void:
@@ -316,7 +292,7 @@ func _hud(e: Vector2) -> void:
 	_yazi(r.position + Vector2(14, 58), etiket, 19, Renk.KOTU if acil and fmod(zaman, 0.6) < 0.3 else Renk.YAZI, -1, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	var bar := Rect2(r.position + Vector2(200 if kucuk else 150, 44), Vector2(88, 10))
 	_kutu(bar, Renk.MUREKKEP, Color(0, 0, 0, 0), 0, 5)
-	var top := Veri.GECE if dunya.gece else Veri.GUNDUZ
+	var top := dunya.gece_sure if dunya.gece else Veri.GUNDUZ
 	_kutu(Rect2(bar.position, Vector2(maxf(10.0, bar.size.x * clampf(dunya.saat / top, 0.0, 1.0)), bar.size.y)), Renk.GOZ if dunya.gece else Renk.ISIK, Color(0, 0, 0, 0), 0, 5)
 	# Orta üst: ocak canı.
 	var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
@@ -436,7 +412,12 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 
 
 func _yapi_simge(m: Vector2, id: String) -> void:
-	var _k := Kayit.new(self)
+	var k := Kayit.new(self)
+	_yapi_ciz(k, m, id)
+	k.bas(self)
+
+
+static func _yapi_ciz(_k: Kayit, m: Vector2, id: String) -> void:
 	match id:
 		"dolgu":
 			_k.draw_rect(Rect2(m - Vector2(11, 11), Vector2(22, 22)), Renk.DOLGU)
@@ -478,7 +459,79 @@ func _yapi_simge(m: Vector2, id: String) -> void:
 		"kule":
 			_k.draw_colored_polygon(PackedVector2Array([m + Vector2(-8, 11), m + Vector2(-4, -6), m + Vector2(4, -6), m + Vector2(8, 11)]), Renk.KULE)
 			_k.draw_circle(m + Vector2(0, -9), 4.0, Renk.KIVILCIM)
-	_k.bas(self)
+
+
+## Market kartındaki resim. Ölçü: 15 birim yarıçap.
+static func urun_ciz(c: Control, id: String, r: Rect2) -> void:
+	var k := Kayit.new(c)
+	k.draw_set_transform(r.get_center(), 0.0, Vector2.ONE * r.size.x / 30.0)
+	match id:
+		"heybe", "cuval", "kulce":
+			var tur: String = {"heybe": "tas", "cuval": "komur", "kulce": "demir"}[id]
+			for p: Vector2 in [Vector2(-6, 5), Vector2(6, 5), Vector2(0, -5)]:
+				_kaynak_ciz(k, p, tur, 6.0)
+		"kese":
+			_kaynak_ciz(k, Vector2.ZERO, "kristal", 11.0)
+		"kiler":
+			for j in 2:
+				k.draw_rect(Rect2(-13, -1 + j * 11, 26, 3), Renk.AHSAP)
+				for i in 3:
+					k.draw_circle(Vector2(-8 + i * 8, -5 + j * 11), 3.6, [Renk.CANTA["tas"], Renk.CANTA["komur"], Renk.CANTA["demir"]][(i + j) % 3])
+			k.draw_rect(Rect2(-14, -13, 3, 27), Renk.AHSAP_KOYU)
+			k.draw_rect(Rect2(11, -13, 3, 27), Renk.AHSAP_KOYU)
+		"lamba":
+			k.draw_circle(Vector2.ZERO, 15.0, Color(Renk.FENER, 0.16))
+			_yapi_ciz(k, Vector2.ZERO, "fener")
+		"tugla":
+			for j in 3:
+				for i in 3:
+					var x := -13.0 + i * 9.0 + (j % 2) * 4.0 - 2.0
+					k.draw_rect(Rect2(maxf(x, -13.0), -9 + j * 7, minf(x + 8.0, 13.0) - maxf(x, -13.0), 6), Color(0.74, 0.36, 0.24).lightened(0.08 * ((i + j) % 3)))
+		"corba":
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-12, 0), Vector2(12, 0), Vector2(7, 11), Vector2(-7, 11)]), Renk.OCAK_TAS.lightened(0.2))
+			k.draw_rect(Rect2(-13, -2, 26, 4), Color(0.86, 0.5, 0.22))
+			for i in 3:
+				k.draw_polyline(PackedVector2Array([Vector2(-6 + i * 6, -5), Vector2(-4 + i * 6, -8), Vector2(-7 + i * 6, -11), Vector2(-5 + i * 6, -14)]), Color(Renk.YAZI, 0.6), 1.4)
+		"sikibarut":
+			_yapi_ciz(k, Vector2(0, 2), "barut")
+			for i in 5:
+				var u := Vector2.from_angle(-PI * 0.5 + (i - 2) * 0.6)
+				k.draw_line(Vector2(6, -11) + u * 4.0, Vector2(6, -11) + u * 7.0, Renk.ATES_UC, 1.4)
+		"bobin":
+			_yapi_ciz(k, Vector2(0, 3), "kule")
+			for i in 2:
+				k.draw_arc(Vector2(0, -6), 8.0 + i * 4.0, -PI * 0.95, -PI * 0.05, 14, Color(Renk.KIVILCIM, 0.8 - i * 0.35), 1.5)
+		"horoz":
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-3, 4), Vector2(-14, -9), Vector2(-9, -11), Vector2(-1, -3)]), Color(0.2, 0.45, 0.4))
+			k.draw_circle(Vector2(0, 2), 7.0, Color(0.85, 0.42, 0.2))
+			k.draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(5, -11), Vector2(10, -8), Vector2(6, 3)]), Color(0.95, 0.68, 0.3))
+			k.draw_circle(Vector2(7, -9), 3.8, Color(0.95, 0.68, 0.3))
+			for i in 3:
+				k.draw_circle(Vector2(5 + i * 2.2, -13), 1.7, Renk.KOTU)
+			k.draw_colored_polygon(PackedVector2Array([Vector2(10, -10), Vector2(15, -8), Vector2(10, -7)]), Renk.ATES_UC)
+			k.draw_circle(Vector2(8, -9.6), 0.9, Renk.MUREKKEP)
+			k.draw_line(Vector2(-1, 8), Vector2(-2, 14), Renk.ISIK, 1.6)
+			k.draw_line(Vector2(3, 8), Vector2(3, 14), Renk.ISIK, 1.6)
+		"kor":
+			k.draw_circle(Vector2.ZERO, 14.0, Color(Renk.ATES, 0.2))
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-11, 5), Vector2(-6, -5), Vector2(3, -7), Vector2(11, 1), Vector2(7, 9), Vector2(-5, 10)]), Renk.KOMUR.lightened(0.12))
+			k.draw_polyline(PackedVector2Array([Vector2(-8, 4), Vector2(-2, -1), Vector2(1, 4), Vector2(8, 0)]), Renk.ATES, 2.6)
+			k.draw_polyline(PackedVector2Array([Vector2(-3, -4), Vector2(1, -2), Vector2(4, -4)]), Renk.ATES_UC, 1.8)
+		"baret_mavi", "baret_yosun":
+			var b: Color = Renk.BARET[id]
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-11, 5), Vector2(-10, -3), Vector2(-4, -8), Vector2(4, -8), Vector2(10, -3), Vector2(11, 5)]), b)
+			k.draw_line(Vector2(-6, -4), Vector2(2, -6), b.lightened(0.45), 2.2)
+			k.draw_rect(Rect2(-13, 4, 28, 4), b.darkened(0.28))
+			k.draw_rect(Rect2(5, -4, 7, 7), Color(0.3, 0.28, 0.3))
+			k.draw_circle(Vector2(11, -0.5), 3.6, Renk.ATES_UC)
+		"alev_yesil":
+			var a: Array = Renk.ALEV[id]
+			k.draw_circle(Vector2(0, 2), 14.0, Color(a[0], 0.18))
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-9, 11), Vector2(-10, 1), Vector2(-4, -5), Vector2(-1, -14), Vector2(6, -4), Vector2(10, 3), Vector2(8, 11)]), a[0])
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-4, 11), Vector2(-4, 5), Vector2(0, -3), Vector2(5, 5), Vector2(4, 11)]), a[1])
+		_:
+			_yapi_ciz(k, Vector2.ZERO, id)
+	k.bas(c)
 
 
 ## Oyuncuya her an tek satırlık yön: durumdan çıkarılır.
@@ -558,12 +611,16 @@ func _son_panel(e: Vector2) -> void:
 	_satir(r, y + 102, "Ocağa hasar", str(int(s["ocak_hasar"])))
 	_satir(r, y + 136, "Patlatılan fıçı", str(s["patlama"]))
 	_satir(r, y + 170, "Bayılma", str(s["bayilma"]))
-	_yazi(Vector2(r.position.x, r.position.y + 124), "+%d köz: menüdeki Nöbetçi odasında harca" % koz_kazanc, 18, Renk.ATES_UC, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
-	if not kazandi:
+	_yazi(Vector2(r.position.x, r.position.y + 124), "+%d köz  ·  Seviye %d" % [koz_kazanc, market.sev()], 18, Renk.ATES_UC, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
+	if not yeni_urun.is_empty():
+		var adlar: Array = yeni_urun.slice(0, 3).map(func(a: String) -> String: return tr(a))
+		_yazi(Vector2(r.position.x, y + 200), "Markette yeni: %s" % ", ".join(adlar), 18, Renk.ISIK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
+	elif not kazandi:
 		_yazi(Vector2(r.position.x, y + 200), "İpucu: mağaraya giden tüneli dolguyla kes, yola barut koy.", 18, Renk.SOLUK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	var by := r.end.y - 66
-	_dugme(Rect2(r.position.x + 40, by, 230, 50), "Yeni harita (Enter)", "tekrar", null, 21, true)
-	_dugme(Rect2(r.position.x + 290, by, 230, 50), "Menü", "menu", null, 21)
+	_dugme(Rect2(r.position.x + 30, by, 220, 50), "Yeni harita (Enter)", "tekrar", null, 21, true)
+	_dugme(Rect2(r.position.x + 262, by, 140, 50), "Market", "market", null, 21, market.alinir_var())
+	_dugme(Rect2(r.position.x + 414, by, 116, 50), "Menü", "menu", null, 21)
 
 
 func _satir(r: Rect2, y: float, ad: String, deger: String) -> void:

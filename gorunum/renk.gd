@@ -46,6 +46,8 @@ const ATES_UC := Color(1.0, 0.9, 0.5)
 # Oyuncular: kazıcı kehribar baretli, bekçi kızıl baretli
 const OYUNCU: Array[Color] = [Color(0.98, 0.72, 0.2), Color(0.88, 0.25, 0.22)]
 const OYUNCU_AD: Array[String] = ["Kazıcı", "Bekçi"]
+const BARET: Dictionary = {"baret_mavi": Color(0.33, 0.55, 0.95), "baret_yosun": Color(0.45, 0.72, 0.36)} # marketten: kazıcı
+const ALEV: Dictionary = {"": [ATES, ATES_UC], "alev_yesil": [Color(0.2, 0.82, 0.36), Color(0.78, 1.0, 0.62)]}
 const TULUM := Color(0.28, 0.32, 0.42)
 const TEN := Color(0.86, 0.66, 0.5)
 

@@ -41,6 +41,8 @@ var _isik_imza: Array = []
 var _goruntu := Rect2()
 var _kristaller := PackedVector2Array()
 static var _ocak_agi := {}
+static var baret := "" # marketten takılan görünüşler
+static var alev := ""
 var _bakis: Array = [Vector2.RIGHT, Vector2.LEFT]
 var _yol_surum := -1
 var _yol_onbellek: Array = [] # [hücre listesi, açık mı]
@@ -288,7 +290,7 @@ func _lamba_ver() -> void:
 		var hedef: Vector2 = o["yon"]
 		_bakis[i] = (_bakis[i] as Vector2).lerp(hedef, 0.18).normalized() if (_bakis[i] as Vector2).dot(hedef) > -0.9 else hedef
 		yon[i] = _bakis[i]
-		guc[i] = 0.35 if o["baygin_t"] > 0.0 else (1.15 if dunya.kalici.has("lamba") else 1.0) * (1.0 + 0.03 * sin(zaman * 11.0 + i))
+		guc[i] = 0.35 if o["baygin_t"] > 0.0 else (1.15 if dunya.guc("lamba") > 0 else 1.0) * (1.0 + 0.03 * sin(zaman * 11.0 + i))
 	for m: ShaderMaterial in [_maden.material, _isik_dugum.material]:
 		m.set_shader_parameter("lamba", yer)
 		m.set_shader_parameter("gun", gun_isigi())
@@ -411,7 +413,7 @@ func gun_isigi() -> float:
 	if dunya == null:
 		return 1.0
 	if dunya.gece:
-		return clampf(1.0 - dunya.saat / 4.0, 0.0, 1.0) * 0.3 + clampf((dunya.saat - (Veri.GECE - 5.0)) / 5.0, 0.0, 1.0) * 0.5
+		return clampf(1.0 - dunya.saat / 4.0, 0.0, 1.0) * 0.3 + clampf((dunya.saat - (dunya.gece_sure - 5.0)) / 5.0, 0.0, 1.0) * 0.5
 	return clampf(dunya.kalan_sure() / 20.0, 0.0, 1.0) * 0.7 + 0.3 * clampf(dunya.saat / 3.0, 0.0, 1.0)
 
 
@@ -550,8 +552,8 @@ func _gok(x0: int, x1: int, y0: int, gun: float) -> void:
 	var aksam := 0.0
 	if not dunya.gece:
 		aksam = clampf(1.0 - dunya.kalan_sure() / 20.0, 0.0, 1.0)
-	elif dunya.saat > Veri.GECE - 6.0:
-		aksam = clampf((dunya.saat - (Veri.GECE - 6.0)) / 6.0, 0.0, 1.0) * 0.7
+	elif dunya.saat > dunya.gece_sure - 6.0:
+		aksam = clampf((dunya.saat - (dunya.gece_sure - 6.0)) / 6.0, 0.0, 1.0) * 0.7
 	var g_ust := Renk.GECE_UST.lerp(Renk.GUN_UST, gun).lerp(Renk.AKSAM_UST, aksam * 0.6)
 	var g_alt := Renk.GECE_ALT.lerp(Renk.GUN_ALT, gun).lerp(Renk.AKSAM_ALT, aksam * 0.8)
 	_k.draw_polygon(PackedVector2Array([Vector2(sol, ust), Vector2(sag, ust), Vector2(sag, alt), Vector2(sol, alt)]),
@@ -779,8 +781,8 @@ func _ocak_ciz(c, parlak: bool) -> void:
 		for k in 5 if dunya.ocak_can > 0.0 else 0:           # beş dilli alev; ocak düşünce söner
 			var x := -8.0 + k * 4.0
 			var ah := (16.0 - absf(x) * 0.8) * (0.4 + 0.6 * oran) * (0.75 + 0.35 * sin(zaman * (11.0 + k * 1.7) + k * 2.0))
-			c.draw_colored_polygon(PackedVector2Array([m + Vector2(x - 4, 16), m + Vector2(x + sin(zaman * 8.0 + k) * 1.5, 16 - ah), m + Vector2(x + 4, 16)]), Renk.ATES)
-			c.draw_colored_polygon(PackedVector2Array([m + Vector2(x - 2, 16), m + Vector2(x, 16 - ah * 0.55), m + Vector2(x + 2, 16)]), Renk.ATES_UC)
+			c.draw_colored_polygon(PackedVector2Array([m + Vector2(x - 4, 16), m + Vector2(x + sin(zaman * 8.0 + k) * 1.5, 16 - ah), m + Vector2(x + 4, 16)]), Renk.ALEV[alev][0])
+			c.draw_colored_polygon(PackedVector2Array([m + Vector2(x - 2, 16), m + Vector2(x, 16 - ah * 0.55), m + Vector2(x + 2, 16)]), Renk.ALEV[alev][1])
 		for k in 6:
 			var t := fmod(zaman * 0.28 + k / 6.0, 1.0)
 			c.parilti(m + Vector2(11 + sin(t * 5.0 + k) * 5.0 + t * t * 26.0, -34 - t * 74.0), 8.0 + t * 22.0, Color(0.42, 0.4, 0.42, 0.42 * (1.0 - t) * minf(1.0, t * 6.0)))
@@ -1097,12 +1099,12 @@ func _oyuncu(c, i: int) -> void:
 ## Madenci çizimi. kazma: kazmanın açısı (radyan, 0 = önde yatay).
 static func oyuncu_ciz(n, px: Vector2, i: int, olcek: float, yon: Vector2, kazma: float, baygin: bool, yara: bool, t: float) -> void:
 	var s := olcek
-	var baret: Color = Renk.OYUNCU[i]
+	var baret_r: Color = Renk.BARET[baret] if i == 0 and baret != "" else Renk.OYUNCU[i]
 	var tulum := Renk.TULUM if not yara else Renk.KOTU
 	if baygin:
 		n.draw_rect(Rect2(px + Vector2(-12, 4) * s, Vector2(22, 8) * s), tulum.darkened(0.3))
 		n.draw_circle(px + Vector2(13, 7) * s, 5.0 * s, Renk.TEN.darkened(0.3))
-		n.draw_circle(px + Vector2(16, 4) * s, 5.0 * s, baret.darkened(0.3))
+		n.draw_circle(px + Vector2(16, 4) * s, 5.0 * s, baret_r.darkened(0.3))
 		return
 	var bak := -1.0 if yon.x < -0.1 else 1.0
 	var acik := tulum.lightened(0.22)
@@ -1130,9 +1132,9 @@ static func oyuncu_ciz(n, px: Vector2, i: int, olcek: float, yon: Vector2, kazma
 	if i == 0:
 		n.draw_colored_polygon(PackedVector2Array([Vector2(-3, -9), Vector2(5.6, -7.6), Vector2(4.5, -4), Vector2(0, -3.4)]), Color(0.42, 0.26, 0.15))
 	n.draw_rect(Rect2(2.6, -11.2, 1.8, 2.2), Renk.MUREKKEP)
-	n.draw_colored_polygon(PackedVector2Array([Vector2(-7, -12), Vector2(-6.2, -16), Vector2(-2.5, -18.6), Vector2(2.5, -18.6), Vector2(6.2, -16), Vector2(7, -12)]), baret)
-	n.draw_line(Vector2(-3.6, -17), Vector2(1.6, -17.6), baret.lightened(0.45), 1.6)
-	n.draw_rect(Rect2(-7.6, -13, 17, 2.2), baret.darkened(0.28))
+	n.draw_colored_polygon(PackedVector2Array([Vector2(-7, -12), Vector2(-6.2, -16), Vector2(-2.5, -18.6), Vector2(2.5, -18.6), Vector2(6.2, -16), Vector2(7, -12)]), baret_r)
+	n.draw_line(Vector2(-3.6, -17), Vector2(1.6, -17.6), baret_r.lightened(0.45), 1.6)
+	n.draw_rect(Rect2(-7.6, -13, 17, 2.2), baret_r.darkened(0.28))
 	n.draw_rect(Rect2(3.6, -16.6, 4.2, 4.2), Color(0.3, 0.28, 0.3))
 	n.draw_circle(Vector2(7, -14.4), 2.2, Renk.ATES_UC)
 	n.draw_set_transform(Vector2.ZERO)
