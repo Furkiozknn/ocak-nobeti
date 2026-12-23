@@ -16,7 +16,7 @@ survive six nights. Solo or two players on one keyboard. Made with Godot 4.7; Tu
 
 ## Nasıl oynanır
 
-- **Gündüz** (100 sn): yandan kesit madende kaz; taş, kömür, demir ve kristal topla. Ocakta kazmayı, küreği ve ocak zırhını yükselt ya da ocağı onar.
+- **Gündüz** (ilk gün 55, sonra 109 sn): yandan kesit madende kaz; taş, kömür, demir ve kristal topla. Ocakta kazmayı, küreği ve ocak zırhını yükselt ya da ocağı onar.
 - **Gece** (55 sn): yaratıklar derindeki üç mağaradan çıkıp ocağa yürür.
 - Tünelin bir mağaraya değerse sürüngenler o tünelden doğrudan ocağa koşar; yol turkuaz kesik çizgiyle görünür.
 - Kemirgenler ve dev kayayı kemirerek yol açar; bu yol akşamüstü kızıl çizgiyle önceden gösterilir.
@@ -85,6 +85,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.13.0`: ilk gün 55 saniyeye indi, ilk gece ilk dakikada gelir; sonraki günler biraz uzadı, toplam kazı süresi aynı.
 - `v0.12.1`: nöbeti yarıda bırakınca da köz ve puan yazılır; duraklatma ekranı kaç köz alacağını söyler. Hiç kazmadan ve savunmadan bekleyen nöbet köz vermez. Android uygulaması hazırlandı.
 - `v0.12.0`: marketteki ürünler dört kademeye ayrıldı: Standart, Nadir, Altın ve Efsane. İki yeni Efsane ürün közle alınmaz, başarıyla açılır: ilk zaferde kristal baret, üçüncü zaferde ocağı mor alevle yakan yıldız tozu. Aldıkların ve közün durur.
 - `v0.11.0`: market açıldı: 18 ürün, seviye kilidi ve alım sınırı var, közle alınır. Yeni: son kor, köyün horozu, bakır bobin, sıkı barut, sıcak çorba, baretler ve yeşil alev. Nöbetçi odasında aldıkların ve közün durur.

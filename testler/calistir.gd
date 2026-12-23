@@ -366,10 +366,12 @@ func _barut() -> void:
 func _dongu() -> void:
 	var d := _yeni()
 	d.oyuncular[0]["p"] = Vector2(3.5, 2.5)
-	var olay := _sur(d, Veri.GUNDUZ + 1.0, [{}])
+	var olay := _sur(d, Veri.ILK_GUNDUZ + 1.0, [{}])
 	dogru("gece" in olay and d.gece, "gündüz bitince gece")
+	dogru(Veri.ILK_GUNDUZ < 60.0, "ilk gece ilk dakikada gelir")
 	olay = _sur(d, Veri.GECE + 1.0, [{}])
 	dogru("sabah" in olay and not d.gece and d.gun == 2, "gece bitince sabah, 2. gün")
+	dogru(is_equal_approx(d.gunduz(), Veri.GUNDUZ), "2. gün tam uzunlukta")
 	dogru(d.yaratiklar.is_empty(), "sabah yaratıklar kaçtı")
 	var l1 := Dunya.dalga_listesi(1, 2, 3)
 	var l6 := Dunya.dalga_listesi(6, 2, 3)

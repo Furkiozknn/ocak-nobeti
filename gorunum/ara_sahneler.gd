@@ -102,12 +102,12 @@ func giris(bitti: Callable) -> void:
 	var oc := d.ocak_merkez()
 	_ac([
 		{"sure": 4.2, "yazi": "Bu kış köyde sönmeyen tek ateş, kuyunun başındaki ocak. Altı gece daha yanmalı.", "gir": func() -> void:
-				d.saat = Veri.GUNDUZ - 15.0
+				d.saat = d.gunduz() - 15.0
 				o["p"] = oc + Vector2(-2.6, 0)
 				o["yon"] = Vector2.RIGHT
 				ana.sahne.ek = _koy(0.0),
 			"kare": func(k: float, _t: float, _dt: float) -> void:
-				d.saat = Veri.GUNDUZ - 15.0 + 11.0 * k
+				d.saat = d.gunduz() - 15.0 + 11.0 * k
 				_bak(oc + Vector2(lerpf(-9.0, 0.0, _y(k)), -0.4), lerpf(1.35, 2.3, _y(k)))},
 		{"sure": 3.8, "yazi": "Onu besleyecek kömür de demir de aşağıda, toprağın içinde.", "gir": func() -> void:
 				d.saat = 30.0

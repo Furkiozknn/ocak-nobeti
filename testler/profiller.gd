@@ -58,8 +58,8 @@ static func oyna(profiller: Array, tohum: int, kolay := false) -> Dictionary:
 	# En uzun "yeni bir şey olmayan" aralık (ilk karşılaşmalar ve her gece/sabah).
 	var anlar: Array = ilk.values()
 	for k in range(1, Veri.GECE_SAYISI + 1):
-		anlar.append(Veri.GUNDUZ * k + Veri.GECE * (k - 1))
-		anlar.append((Veri.GUNDUZ + Veri.GECE) * k)
+		anlar.append(Veri.ILK_GUNDUZ + Veri.GUNDUZ * (k - 1) + Veri.GECE * (k - 1))
+		anlar.append(Veri.ILK_GUNDUZ + Veri.GUNDUZ * (k - 1) + Veri.GECE * k)
 	anlar = anlar.filter(func(x: float) -> bool: return x <= d.t)
 	anlar.append(0.0)
 	anlar.append(d.t)

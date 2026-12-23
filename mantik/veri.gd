@@ -14,7 +14,8 @@ const KAZI_VERIR := {TAS: "tas", KOMUR: "komur", DEMIR: "demir", KRISTAL: "krist
 const KEMIR_SURE := {TOPRAK: 1.4, DOLGU: 1.4, TAS: 3.5, KOMUR: 3.0, DEMIR: 4.0, KRISTAL: 5.0, DUVAR: 8.0}
 
 # Zaman
-const GUNDUZ := 100.0
+const GUNDUZ := 109.0
+const ILK_GUNDUZ := 55.0 # ilk gün kısa: oyuncu geceyi ilk dakikada görür (altı günün toplamı yine 600 sn)
 const GECE := 55.0
 const GECE_SAYISI := 6 # 6. geceyi atlatınca kazanılır
 const DOGUS_SPAWN := 25.0 # gecenin ilk bu kadar saniyesinde yaratık çıkar

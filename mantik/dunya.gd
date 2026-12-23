@@ -108,8 +108,12 @@ func yukseltme_bedeli(id: String) -> Dictionary:
 	return {}
 
 
+func gunduz() -> float:
+	return Veri.ILK_GUNDUZ if gun == 1 else Veri.GUNDUZ
+
+
 func kalan_sure() -> float:
-	return (gece_sure if gece else Veri.GUNDUZ) - saat
+	return (gece_sure if gece else gunduz()) - saat
 
 
 # ---------------------------------------------------------------- adım
@@ -120,7 +124,7 @@ func adim(dt: float, girdiler: Array) -> void:
 		return
 	t += dt
 	saat += dt
-	if not gece and saat >= Veri.GUNDUZ:
+	if not gece and saat >= gunduz():
 		_gece_basla()
 	elif gece and saat >= gece_sure:
 		_gun_basla()

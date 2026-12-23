@@ -7,7 +7,7 @@
 
 ## Oyun
 
-- **Gündüz** (100 sn): yandan kesit madende kaz.
+- **Gündüz** (ilk gün 55, sonra 109 sn): yandan kesit madende kaz.
   - Taş, kömür, demir ve kristal topla.
   - Ocakta kazmayı, küreği yükselt ya da ocağı onar.
 - **Gece** (55 sn): yaratıklar derindeki üç mağaradan çıkıp ocağa yürür.
@@ -161,3 +161,6 @@
 - Paket adı `io.github.furkiozknn.ocaknobeti`. Uygulamada iki kişi (klavye ister) ve Çıkış yok.
 - Telefon düzeltmeleri (altı oyunda ortak): geri ve ses tuşları klavye sayılmaz (`klavye()`; yoksa ekran düğmeleri kalkıyordu), kaynaklar penceresini açan dokunuş onu kapatmaz.
 - Galaxy Tab A7: gündüz ve gece tam çözünürlükte 60 kare/sn; dokunmatik, geri tuşu, arkaya atma ve çıkış denendi.
+
+## v0.13.0 (23.12.2026)
+- İlk gün 55 saniyeye indi, ilk gece ilk dakikada gelir; sonraki günler biraz uzadı, toplam kazı süresi aynı.

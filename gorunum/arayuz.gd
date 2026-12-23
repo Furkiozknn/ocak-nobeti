@@ -295,7 +295,7 @@ func _hud(e: Vector2) -> void:
 	_yazi(r.position + Vector2(14, 58), etiket, 19, Renk.KOTU if acil and fmod(zaman, 0.6) < 0.3 else Renk.YAZI, -1, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	var bar := Rect2(r.position + Vector2(200 if kucuk else 150, 44), Vector2(88, 10))
 	_kutu(bar, Renk.MUREKKEP, Color(0, 0, 0, 0), 0, 5)
-	var top := dunya.gece_sure if dunya.gece else Veri.GUNDUZ
+	var top := dunya.gece_sure if dunya.gece else dunya.gunduz()
 	_kutu(Rect2(bar.position, Vector2(maxf(10.0, bar.size.x * clampf(dunya.saat / top, 0.0, 1.0)), bar.size.y)), Renk.GOZ if dunya.gece else Renk.ISIK, Color(0, 0, 0, 0), 0, 5)
 	# Orta üst: ocak canı.
 	var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
