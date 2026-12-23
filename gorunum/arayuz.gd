@@ -258,7 +258,10 @@ func _menu(e: Vector2) -> void:
 	var g := 360.0
 	var y := m.y + 168
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y, g, 54), "Tek kişi", "kisi", 1, 28, true)
-	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 66, g, 54), "İki kişi (kazıcı ve bekçi)", "kisi", 2, 24, true)
+	if OS.has_feature("android"):      # iki kişi klavye ister
+		y -= 62
+	else:
+		_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 66, g, 54), "İki kişi (kazıcı ve bekçi)", "kisi", 2, 24, true)
 	_dugme(Rect2(e.x * 0.5 - g * 0.5, y + 132, g * 0.49, 46), "Zorluk: " + ("Kolay" if kolay else "Normal"), "zorluk", null, 20)
 	_dugme(Rect2(e.x * 0.5 + g * 0.01, y + 132, g * 0.49, 46), "Ses: " + (("Açık" if muzik_acik else "Müziksiz") if ses_acik else "Kapalı"), "ses", null, 20)
 	if not web:
@@ -591,6 +594,7 @@ func _duraklat(e: Vector2) -> void:
 	var r := Rect2(e.x * 0.5 - 200, e.y * 0.5 - 150, 400, 300)
 	_panel(r)
 	_yazi(Vector2(r.position.x, r.position.y + 54), "Duraklatıldı", 34, Renk.ISIK, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8)
+	_yazi(Vector2(0, r.end.y + 30), "Bırakırsan nöbet biter, %d köz alırsın." % dunya.koz_kazanci(), 18, Renk.YAZI, e.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	var x := r.position.x + 60
 	var g := r.size.x - 120
 	_dugme(Rect2(x, r.position.y + 84, g, 48), "Devam", "surdur", null, 24, true)

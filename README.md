@@ -85,6 +85,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.12.1`: nöbeti yarıda bırakınca da köz ve puan yazılır; duraklatma ekranı kaç köz alacağını söyler. Hiç kazmadan ve savunmadan bekleyen nöbet köz vermez. Android uygulaması hazırlandı.
 - `v0.12.0`: marketteki ürünler dört kademeye ayrıldı: Standart, Nadir, Altın ve Efsane. İki yeni Efsane ürün közle alınmaz, başarıyla açılır: ilk zaferde kristal baret, üçüncü zaferde ocağı mor alevle yakan yıldız tozu. Aldıkların ve közün durur.
 - `v0.11.0`: market açıldı: 18 ürün, seviye kilidi ve alım sınırı var, közle alınır. Yeni: son kor, köyün horozu, bakır bobin, sıkı barut, sıcak çorba, baretler ve yeşil alev. Nöbetçi odasında aldıkların ve közün durur.
 - `v0.10.0`: gerçek ses kayıtları: kayaya vuran kazma, damlayan su ve gece mağara uğultusu, ocağın ateşi, ok atan kule, yaratık sesleri, barut patlaması ve yükseltmede örs.

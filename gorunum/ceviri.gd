@@ -105,6 +105,7 @@ const TABLO := [
 	["Ana Menü", "Main menu"],
 	["Menü", "Menu"],
 	["Duraklatıldı", "Paused"],
+	["Bırakırsan nöbet biter, # köz alırsın.", "Leaving ends the watch and gives you # embers."],
 	["DURAKLATILDI", "PAUSED"],
 	["Tek kişi", "One player"],
 	["Nasıl oynanır", "How to play"],

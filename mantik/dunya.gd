@@ -744,12 +744,21 @@ func _kabarcik_patla(p: Vector2) -> void:
 
 
 ## Nöbet sonunda kazanılan köz: gece başına 1, 15 yaratık başına 1, zaferde 3 fazla.
+## Hiç kazmadan ve savunmadan bekleyen nöbet kazanç getirmez.
+func _bos_nobet() -> bool:
+	return int(sayac["kazilan"]) == 0 and int(sayac["oldurulen"]) == 0
+
+
 func koz_kazanci() -> int:
+	if _bos_nobet():
+		return 0
 	return (gun if kazandi else gun - 1) + int(sayac["oldurulen"]) / 15 + (3 if kazandi else 0)
 
 
 ## Market seviyesinin puanı: atlatılan gece, yenilen yaratık, zafer.
 func nobet_puani() -> int:
+	if _bos_nobet():
+		return 0
 	return Veri.PUAN_GECE * (gun if kazandi else gun - 1) + int(sayac["oldurulen"]) + (Veri.PUAN_ZAFER if kazandi else 0)
 
 

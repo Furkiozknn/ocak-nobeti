@@ -1,6 +1,6 @@
 # Ocak Nöbeti: durum
 
-**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.12.0 (23.12.2026: market kademeleri).
+**Çalışma adı:** Gece Kazısı (21). **Son ad:** Ocak Nöbeti. **Sürüm:** 0.12.1 (23.12.2026: kazanç düzeltmesi ve Android).
 **Ad kontrolü (19.12.2026, web araması):** "Ocak Nöbeti" adında yayımlanmış bir oyun yok. Benzer adlı olanlar ilgisiz:
 - "Ocak": Steam'de sıra tabanlı zindan oyunu.
 - "Gece Nöbeti": Cinevva'da tarayıcı oyunu.
@@ -154,3 +154,10 @@
 - Ürün alanları `kd` ("n", "a", "e"; yoksa Standart) ve `kosul`. Efsane: `ana._basari(id)`, gereken zafer sayısı `Veri.EFSANE_ZAFER`. Yeni açılan efsane nöbet sonunda "Markette yeni" satırına da yazılır.
 - Eski ürün kimlikleri, fiyatlar ve kilitler değişmedi; eski zaferler sayılır, eski kayıt aynen açılır.
 - Kristal baret ve mor alev yalnız görünüştür.
+
+## v0.12.1 (23.12.2026): kazanç düzeltmesi ve Android
+- Karakter testinin iki bulgusu düzeltildi: duraklatmadan "Menü" ya da "Yeniden başla" kazancı siliyordu (`_kazanci_yaz` artık her yolda çağrılır); Kolay'da hiçbir şey yapmadan 3 köz geliyordu (`_bos_nobet`).
+- Android: `ortak.gd` geri tuşu (ana menüde çıkar, başka yerde Esc), arkaya atılınca duraklatma, paylaşma menüsü, "Görüntü" ayarı, gizlilik metni. Paket betiği `D:\Claude Code\android\godot-yap.py` (`--dene` hızlı deneme APK'sı); izin yok, satış kodu yok. Kullanılmayan dosya bulunmadı.
+- Paket adı `io.github.furkiozknn.ocaknobeti`. Uygulamada iki kişi (klavye ister) ve Çıkış yok.
+- Telefon düzeltmeleri (altı oyunda ortak): geri ve ses tuşları klavye sayılmaz (`klavye()`; yoksa ekran düğmeleri kalkıyordu), kaynaklar penceresini açan dokunuş onu kapatmaz.
+- Galaxy Tab A7: gündüz ve gece tam çözünürlükte 60 kare/sn; dokunmatik, geri tuşu, arkaya atma ve çıkış denendi.

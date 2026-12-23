@@ -47,7 +47,7 @@ func _ready() -> void:
 	arayuz = preload("res://gorunum/arayuz.gd").new()
 	ust.add_child(arayuz)
 	arayuz.istek.connect(_istek)
-	arayuz.web = OS.has_feature("web")
+	arayuz.web = OS.has_feature("web") or OS.has_feature("android")   # çıkış düğmesi yok
 	ses = preload("res://gorunum/ses.gd").new()
 	add_child(ses)
 	dokun = preload("res://gorunum/dokunmatik.gd").new()
@@ -65,6 +65,7 @@ func _ready() -> void:
 	ortak.menude = func() -> bool:
 		ortak.kose.y = 0.0 if mod == "menu" else 1.0 # duraklatmada malzeme sayacını örtmesin
 		return mod in ["menu", "duraklat"] and not market.acik
+	ortak.ana_menude = func() -> bool: return mod == "menu" and not market.acik
 	ortak.paylas = _paylas_metni
 	add_child(ortak)
 	ara = preload("res://gorunum/ara_sahne.gd").new()
@@ -156,8 +157,12 @@ func _istek(eylem: String, veri: Variant) -> void:
 			mod = "oyun"
 			arayuz.mod = "oyun"
 		"tekrar":
+			if mod == "duraklat" and not _oto:
+				_kazanci_yaz()
 			oyun_ac(oyuncu_sayisi)
 		"menu":
+			if mod == "duraklat" and not _oto:
+				_kazanci_yaz()
 			_menuye_don()
 		"market":
 			arayuz.visible = false
@@ -497,19 +502,24 @@ func _olaylari_isle() -> void:
 				_oyun_bitti()
 
 
-func _oyun_bitti() -> void:
-	_son_t = 1.6
+## Nöbetin közünü ve puanını kayda geçirir. Yarıda bırakılan nöbet de sayılır.
+func _kazanci_yaz() -> void:
 	var atlatilan := dunya.gun if dunya.kazandi else dunya.gun - 1
 	kayit["en_iyi_gece"] = maxi(int(kayit.get("en_iyi_gece", 0)), atlatilan)
-	var eski_efsane := _efsaneler()
 	if dunya.kazandi:
 		kayit["zafer"] = int(kayit.get("zafer", 0)) + 1
-	arayuz.koz_kazanc = dunya.koz_kazanci()
-	market.para_ekle(arayuz.koz_kazanc)
-	var eski := int(kayit["puan"])
-	kayit["puan"] = eski + dunya.nobet_puani()
-	arayuz.yeni_urun = _efsaneler().filter(func(a: String) -> bool: return a not in eski_efsane) + market.acilanlar(eski, int(kayit["puan"]))
+	market.para_ekle(dunya.koz_kazanci())
+	kayit["puan"] = int(kayit["puan"]) + dunya.nobet_puani()
 	_kaydet()
+
+
+func _oyun_bitti() -> void:
+	_son_t = 1.6
+	var eski_efsane := _efsaneler()
+	var eski := int(kayit["puan"])
+	arayuz.koz_kazanc = dunya.koz_kazanci()
+	_kazanci_yaz()
+	arayuz.yeni_urun = _efsaneler().filter(func(a: String) -> bool: return a not in eski_efsane) + market.acilanlar(eski, int(kayit["puan"]))
 
 
 func _kaydet() -> void:

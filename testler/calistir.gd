@@ -464,6 +464,12 @@ func _yeni_yapilar() -> void:
 	dogru("asit" in olay and g.yapilar.is_empty(), "kabarcık yapıyı eritti")
 	var say := func(l: Array, t: String) -> int: return l.filter(func(q: Array) -> bool: return q[1] == t).size()
 	dogru(say.call(Dunya.dalga_listesi(3, 1, 3), "kabarcik") == 0 and say.call(Dunya.dalga_listesi(4, 1, 3), "kabarcik") == 1, "kabarcık 4. gece gelir")
+	g.gun = 3
+	g.sayac["kazilan"] = 0
+	g.sayac["oldurulen"] = 0
+	dogru(g.koz_kazanci() == 0 and g.nobet_puani() == 0, "boş beklenen nöbet kazanç getirmez")
+	g.sayac["kazilan"] = 4
+	dogru(g.koz_kazanci() == 2, "yarıda bırakılan nöbetin közü")
 	g.gun = 6
 	g.kazandi = true
 	g.sayac["oldurulen"] = 31
