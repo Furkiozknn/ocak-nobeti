@@ -1,0 +1,3 @@
+kazi1, kazi2, kirildi1, kirildi2, tahta, dolgu (.ogg): Polar_34; dig, pebble, stone1, stone2, wood, gravel kayıtlarından kısaltıldı
+Paket: Material Sound Effects, https://polar-34.itch.io/material-sound-effects
+Lisans: CC0 (kamu malı)

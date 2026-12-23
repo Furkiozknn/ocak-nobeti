@@ -55,6 +55,7 @@ func _ready() -> void:
 	ortak = preload("res://gorunum/ortak.gd").new()
 	ortak.taban = 1.2
 	ortak.adres = "https://furkiozknn.github.io/ocak-nobeti/"
+	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Polar_34 · Material Sound Effects · polar-34.itch.io · CC0"]
 	ortak.menude = func() -> bool:
 		ortak.kose.y = 0.0 if mod == "menu" else 1.0 # duraklatmada malzeme sayacını örtmesin
 		return mod in ["menu", "duraklat"]

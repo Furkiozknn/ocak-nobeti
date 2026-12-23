@@ -23,8 +23,10 @@ func _ready() -> void:
 		add_child(p)
 		_havuz.append(p)
 	_sesler["tik"] = _uret(0.04, func(t: float) -> float: return sin(t * TAU * 900.0) * 0.25 * _zarf(t, 0.04))
-	_sesler["kazi"] = _uret(0.09, func(t: float) -> float: return (_gurultu() * 0.5 + sin(t * TAU * 180.0) * 0.3) * exp(-t * 40.0))
-	_sesler["kirildi"] = _uret(0.22, func(t: float) -> float: return (_gurultu() * 0.55 + sin(t * TAU * (140.0 - t * 200.0)) * 0.4) * exp(-t * 16.0))
+	# Kazma, kırma ve yapı sesleri gerçek kayıt (Polar_34, CC0; bkz. ses/KAYNAK.txt); her vuruşta biri seçilir.
+	_sesler["kazi"] = [preload("res://ses/kazi1.ogg"), preload("res://ses/kazi2.ogg")]
+	_sesler["kirildi"] = [preload("res://ses/kirildi1.ogg"), preload("res://ses/kirildi2.ogg")]
+	_sesler["kurdu"] = [preload("res://ses/tahta.ogg"), preload("res://ses/dolgu.ogg")]
 	_sesler["cevher"] = _uret(0.3, func(t: float) -> float:
 		var f := 1180.0 if t < 0.08 else 1580.0
 		return (sin(t * TAU * f) * 0.3 + sin(t * TAU * f * 2.01) * 0.1) * _zarf(t, 0.3))
@@ -32,7 +34,6 @@ func _ready() -> void:
 		return (sin(t * TAU * 1760.0) * 0.2 + sin(t * TAU * 2217.0) * 0.15 + sin(t * TAU * 2637.0) * 0.1) * _zarf(t, 0.5))
 	_sesler["vurdu"] = _uret(0.14, func(t: float) -> float: return (sin(t * TAU * 110.0) * 0.6 + _gurultu() * 0.35) * exp(-t * 26.0))
 	_sesler["savurdu"] = _uret(0.12, func(t: float) -> float: return _gurultu() * 0.22 * sin(t / 0.12 * PI))
-	_sesler["kurdu"] = _uret(0.28, func(t: float) -> float: return (sin(t * TAU * 70.0) * 0.5 + _gurultu() * 0.3) * exp(-t * 12.0) + (sin(t * TAU * 660.0) * 0.12 * _zarf(t - 0.12, 0.16) if t > 0.12 else 0.0))
 	_sesler["yetmez"] = _uret(0.2, func(t: float) -> float: return _kare(t, 120.0) * 0.14 * _zarf(t, 0.2))
 	_sesler["gece"] = _uret(1.8, func(t: float) -> float:
 		var f := 98.0 * (1.0 - t * 0.08)
@@ -142,7 +143,8 @@ func cal(ad: String, perde: float = 1.0, db: float = 0.0) -> void:
 		return
 	var p: AudioStreamPlayer = _havuz[_sira]
 	_sira = (_sira + 1) % _havuz.size()
-	p.stream = _sesler[ad]
+	var ses_: Variant = _sesler[ad]
+	p.stream = (ses_ as Array).pick_random() if ses_ is Array else ses_
 	p.pitch_scale = perde * randf_range(0.94, 1.06)
 	p.volume_db = db
 	p.play()

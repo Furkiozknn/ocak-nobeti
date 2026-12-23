@@ -73,7 +73,7 @@ Testler: `godot --headless --path . -s res://testler/calistir.gd`
 - `testler/`: mantık testleri ve oyuncu profili benzetimi
 - `DURUM.md`: durum
 
-Görseller ve ses efektleri kodla üretilir. Müzik: Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0; bkz. `muzik/KAYNAK.txt`.
+Görseller ve ses efektlerinin çoğu kodla üretilir. Müzik: Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0; bkz. `muzik/KAYNAK.txt`.
 
 ## Bilinen eksikler
 
@@ -83,6 +83,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.7.0`: kazma, kırılan taş, tahta ve dolgu sesleri hazır ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.6.4`: tablette akıcılık: yapılar, yaratıklar, gökyüzü ve toprak toplu çiziliyor. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
 - `v0.6.3`: İngilizce kazanma başlığı panele sığıyor.
 - `v0.6.2`: telefonda bütün yapılar dokunarak seçiliyor; telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
@@ -98,3 +99,5 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 ## Lisans
 
 MIT. Bkz. [LICENSE](LICENSE).
+
+Kazı sesleri: Polar_34, [Material Sound Effects](https://polar-34.itch.io/material-sound-effects), CC0. Ayrıntı: `ses/KAYNAK.txt`.
