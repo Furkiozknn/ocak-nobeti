@@ -525,8 +525,7 @@ func _otomatik_baslat() -> void:
 	for gz in str(_args.get("gizle", "")).split(",", false):
 		match gz:
 			"karo":
-				for p: Node2D in sahne._parcalar:
-					p.visible = false
+				sahne._maden.visible = false
 			"nesne":
 				sahne._nesne.visible = false
 			"parlak":

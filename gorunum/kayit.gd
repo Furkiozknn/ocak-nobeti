@@ -51,6 +51,25 @@ func draw_circle(p: Vector2, yc: float, renk: Color) -> void:
 	_koy(Transform2D(Vector2(yc, 0), Vector2(0, yc), p) * (_birim[n] as PackedVector2Array), renk)
 
 
+## Işıma: ortası dolu, kenara doğru saydam. Tek çağrı, 24 dilim.
+static var _isima_v := PackedVector2Array()
+static var _isima_a := PackedFloat32Array()
+func parilti(p: Vector2, yc: float, renk: Color) -> void:
+	if _isima_v.is_empty():
+		for i in 24:
+			var o := Vector2.from_angle(TAU * i / 24)
+			var w := Vector2.from_angle(TAU * (i + 1) / 24)
+			for u: Array in [[Vector2.ZERO, 1.0], [o * 0.4, 0.36], [w * 0.4, 0.36], [o * 0.4, 0.36], [o, 0.0], [w, 0.0], [o * 0.4, 0.36], [w, 0.0], [w * 0.4, 0.36]]:
+				_isima_v.append(u[0])
+				_isima_a.append(u[1])
+	v.append_array(Transform2D(Vector2(yc, 0), Vector2(0, yc), p) * _isima_v)
+	var c := PackedColorArray()
+	c.resize(_isima_v.size())
+	for i in c.size():
+		c[i] = Color(renk, renk.a * _isima_a[i])
+	r.append_array(c)
+
+
 ## Kenarı yumuşak daire.
 func daire(p: Vector2, yc: float, renk: Color) -> void:
 	draw_circle(p, yc, renk)

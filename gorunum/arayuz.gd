@@ -24,6 +24,8 @@ var _perde := 0.0
 var _gece_yazi_t := 0.0
 var _gece_yazi := ""
 var _cizim_t := 0.0
+var _imza: Array = []
+static var _kutular := {}
 var dokunmatik := false # ekran tuşları açık: orta alttaki yazılar onların arasına sığar
 var kucuk := false # pencere çok küçükse (640x360 gibi) küçük yazılar büyür
 
@@ -46,11 +48,39 @@ func _process(dt: float) -> void:
 	for b: Dictionary in _bildirim:
 		b["omur"] -= dt
 	_bildirim = _bildirim.filter(func(b: Dictionary) -> bool: return b["omur"] > 0.0)
-	# Oyunda gösterge saniyede ~30 kez yeterli; menü ve paneller her kare.
-	_cizim_t -= dt
-	if mod != "oyun" or _cizim_t <= 0.0 or _perde > 0.0 or _gece_yazi_t > 0.0:
-		_cizim_t = 1.0 / 30.0
+	# Oyunda gösterge yalnız içeriği değişince çizilir (yazılar web'de pahalı); menü ve paneller her kare.
+	if mod != "oyun" or _perde > 0.0 or dunya == null:
+		_imza = []
 		queue_redraw()
+		return
+	_cizim_t -= dt
+	if _cizim_t <= 0.0:
+		_cizim_t = 0.07
+		var im := _hud_imza()
+		if im != _imza:
+			_imza = im
+			queue_redraw()
+
+
+func _ustunde() -> int:
+	for i in _dugmeler.size():
+		if (_dugmeler[i][0] as Rect2).has_point(_fare):
+			return i
+	return -1
+
+
+## Göstergede görünen her şey; aynıysa yeniden çizmeye gerek yok.
+func _hud_imza() -> Array:
+	var kalan := dunya.kalan_sure()
+	var im := [size, kucuk, dokunmatik, _ustunde(), dunya.gun, dunya.gece, int(ceil(kalan)), int(dunya.saat * 1.5), kalan < 20.0 and fmod(zaman, 0.6) < 0.3, int(ceil(dunya.ocak_can)),
+		dunya.canta.values(), dunya.yukselt.values(), dunya.onarim, siradaki(), _gece_yazi, int(clampf(_gece_yazi_t, 0.0, 1.0) * 10.0), TranslationServer.get_locale(), dunya.acik_yapilar.size()]
+	for o: Dictionary in dunya.oyuncular:
+		im.append_array([o["secili"], o["baygin_t"] <= 0.0 and dunya.ocakta(o["p"])])
+	for b: Dictionary in _bildirim:
+		im.append_array([b["metin"], int(minf(float(b["omur"]), 0.5) * 20.0)])
+	var f := dunya.hedef_fici()
+	im.append(dunya.ficida(f) if f.x >= 0 else -1)
+	return im
 
 
 func bildir(metin: String, renk: Color = Renk.YAZI, omur: float = 2.6) -> void:
@@ -81,8 +111,7 @@ func oyun_sonu() -> void:
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
-		_fare = e.position
-		queue_redraw()
+		_fare = e.position          # çubuk sürüklenirken de gelir: gösterge bu yüzden yeniden çizilmez
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		_fare = e.position
 		for d: Array in _dugmeler:
@@ -100,11 +129,9 @@ func _dugme(r: Rect2, metin: String, eylem: String, veri: Variant = null, boy: i
 	var taban := Renk.PANEL_KENAR if vurgu else Color(0.32, 0.28, 0.26)
 	if not etkin:
 		taban = Color(0.2, 0.18, 0.18)
-	draw_rect(Rect2(r.position + Vector2(4, 6), r.size), Color(0, 0, 0, 0.45))
 	var rr := Rect2(r.position + Vector2(0, -2 if ust else 0), r.size)
-	draw_rect(rr, taban.lightened(0.12) if ust else taban)
-	draw_rect(Rect2(rr.position + Vector2(0, rr.size.y - 5), Vector2(rr.size.x, 5)), taban.darkened(0.35))
-	draw_rect(rr, Renk.MUREKKEP, false, 3.0)
+	_kutu(rr, taban.darkened(0.4), Color(0, 0, 0, 0), 0, 10, 8)
+	_kutu(Rect2(rr.position, rr.size - Vector2(0, 5)), taban.lightened(0.12) if ust else taban, taban.lightened(0.28), 1, 9)
 	var yazi_renk := Renk.MUREKKEP if vurgu and etkin else (Renk.YAZI if etkin else Renk.SOLUK)
 	# Yazı düğmeye sığsın: küçük pencerede büyütülür, taşarsa küçültülür.
 	var b := int(boy * 1.35) if kucuk and boy < 22 else boy
@@ -122,11 +149,26 @@ func _yazi(p: Vector2, metin: String, boy: int, renk: Color, gen: float = -1.0, 
 	draw_string(_font, p, metin, hiza, gen, boy, renk)
 
 
+## Yuvarlak köşeli kutu; aynı biçim bir kez kurulur.
+func _kutu(r: Rect2, renk: Color, kenar := Color(0, 0, 0, 0), kal := 0, yc := 8, golge := 0) -> void:
+	var ad := [renk, kenar, kal, yc, golge]
+	if not _kutular.has(ad):
+		var k := StyleBoxFlat.new()
+		k.bg_color = renk
+		k.border_color = kenar
+		k.set_border_width_all(kal)
+		k.set_corner_radius_all(yc)
+		k.corner_detail = 5
+		if golge > 0:
+			k.shadow_color = Color(0, 0, 0, 0.4)
+			k.shadow_size = golge
+			k.shadow_offset = Vector2(0, golge * 0.5)
+		_kutular[ad] = k
+	draw_style_box(_kutular[ad], r)
+
+
 func _panel(r: Rect2) -> void:
-	draw_rect(Rect2(r.position + Vector2(6, 8), r.size), Color(0, 0, 0, 0.45))
-	draw_rect(r, Renk.PANEL)
-	draw_rect(r, Renk.MUREKKEP, false, 4.0)
-	draw_rect(r.grow(-6), Color(Renk.PANEL_KENAR, 0.6), false, 2.0)
+	_kutu(r, Renk.PANEL, Color(Renk.PANEL_KENAR, 0.65), 2, 12, 12)
 
 
 static func sure_yazi(t: float) -> String:
@@ -189,8 +231,9 @@ func _baslik(m: Vector2, boy: int) -> void:
 	var metin := tr("Ocak Nöbeti")
 	var gen := _font.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
 	var p := m - Vector2(gen * 0.5, 0)
-	for k in 4:
-		draw_circle(m + Vector2(0, -boy * 0.3), boy * (1.2 + k * 0.5), Color(Renk.ISIK, 0.035))
+	var gk := Kayit.new(self)
+	gk.parilti(m + Vector2(0, -boy * 0.3), boy * 5.0, Color(Renk.ISIK, 0.16))
+	gk.bas(self)
 	draw_string_outline(_font, p + Vector2(5, 7), metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, 16, Color(0, 0, 0, 0.5))
 	draw_string_outline(_font, p, metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, 16, Renk.MUREKKEP)
 	draw_string(_font, p, metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, Renk.ISIK)
@@ -243,8 +286,7 @@ func _oda(e: Vector2) -> void:
 		var o: Dictionary = Veri.ODA[k]
 		var q := Rect2(r.position.x + 30 + (k % 2) * 445, r.position.y + 112 + (k / 2) * 126, 435, 112)
 		var var_mi: bool = o["id"] in alinan
-		draw_rect(q, Color(0.2, 0.17, 0.16))
-		draw_rect(q, Renk.PANEL_KENAR if var_mi else Renk.MUREKKEP, false, 2.0)
+		_kutu(q, Color(0.2, 0.17, 0.16), Renk.PANEL_KENAR if var_mi else Color(1, 1, 1, 0.08), 2 if var_mi else 1, 9)
 		if k < 3:
 			_yapi_simge(q.position + Vector2(28, 32), o["id"])
 		else:
@@ -264,8 +306,7 @@ func _hud(e: Vector2) -> void:
 		return
 	# Sol üst: gün ve kalan süre.
 	var r := Rect2(16, 14, 300 if kucuk else 250, 70)
-	draw_rect(r, Color(Renk.PANEL, 0.75))
-	draw_rect(r, Renk.MUREKKEP, false, 2.0)
+	_kutu(r, Color(Renk.PANEL, 0.78), Color(Renk.PANEL_KENAR, 0.28), 1, 10, 6)
 	var baslik := ("Gece %d / %d" if dunya.gece else "Gün %d / %d") % [dunya.gun, Veri.GECE_SAYISI]
 	_yazi(r.position + Vector2(14, 30), baslik, 24, Renk.GOZ if dunya.gece else Renk.ISIK, -1, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	var kalan := dunya.kalan_sure()
@@ -273,23 +314,23 @@ func _hud(e: Vector2) -> void:
 	var acil := not dunya.gece and kalan < 20.0
 	_yazi(r.position + Vector2(14, 58), etiket, 19, Renk.KOTU if acil and fmod(zaman, 0.6) < 0.3 else Renk.YAZI, -1, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	var bar := Rect2(r.position + Vector2(200 if kucuk else 150, 44), Vector2(88, 10))
-	draw_rect(bar, Renk.MUREKKEP)
+	_kutu(bar, Renk.MUREKKEP, Color(0, 0, 0, 0), 0, 5)
 	var top := Veri.GECE if dunya.gece else Veri.GUNDUZ
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(dunya.saat / top, 0.0, 1.0), bar.size.y)), Renk.GOZ if dunya.gece else Renk.ISIK)
+	_kutu(Rect2(bar.position, Vector2(maxf(10.0, bar.size.x * clampf(dunya.saat / top, 0.0, 1.0)), bar.size.y)), Renk.GOZ if dunya.gece else Renk.ISIK, Color(0, 0, 0, 0), 0, 5)
 	# Orta üst: ocak canı.
 	var oran := clampf(dunya.ocak_can / dunya.ocak_max, 0.0, 1.0)
 	var ob := Rect2(e.x * 0.5 - 170, 18, 340, 24)
-	draw_rect(Rect2(ob.position + Vector2(3, 4), ob.size), Color(0, 0, 0, 0.4))
-	draw_rect(ob, Renk.MUREKKEP)
+	_kutu(ob, Color(0.07, 0.06, 0.07, 0.92), Color(Renk.PANEL_KENAR, 0.35), 1, 12, 6)
 	var renk := Renk.KOTU.lerp(Renk.ATES, clampf(oran * 1.6, 0.0, 1.0))
-	draw_rect(Rect2(ob.position + Vector2(3, 3), Vector2((ob.size.x - 6) * oran, ob.size.y - 6)), renk)
-	draw_rect(ob, Renk.MUREKKEP, false, 3.0)
+	if oran > 0.0:
+		var dolu := Rect2(ob.position + Vector2(3, 3), Vector2(maxf(18.0, (ob.size.x - 6) * oran), ob.size.y - 6))
+		_kutu(dolu, renk, Color(0, 0, 0, 0), 0, 9)
+		_kutu(Rect2(dolu.position + Vector2(6, 3), Vector2(maxf(6.0, dolu.size.x - 12), 4)), Color(1, 1, 1, 0.28), Color(0, 0, 0, 0), 0, 2)
 	_yazi(Vector2(ob.position.x, ob.end.y + 20), "OCAK  %d" % int(ceil(dunya.ocak_can)), 17, Renk.YAZI, ob.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	# Sağ üst: çanta.
 	var cx := e.x - 280.0
 	var cr := Rect2(cx - 10, 14, 274, 44)
-	draw_rect(cr, Color(Renk.PANEL, 0.75))
-	draw_rect(cr, Renk.MUREKKEP, false, 2.0)
+	_kutu(cr, Color(Renk.PANEL, 0.78), Color(Renk.PANEL_KENAR, 0.28), 1, 10, 6)
 	var x := cx + 4
 	for k: String in ["tas", "komur", "demir", "kristal"]:
 		_kaynak_simge(Vector2(x + 12, 36), k, 9.0)
@@ -333,8 +374,7 @@ func _hud(e: Vector2) -> void:
 				ib = int(boy * 1.35) if kucuk else boy
 			var gen := minf(_font.get_string_size(ip, HORIZONTAL_ALIGNMENT_LEFT, -1, ib).x + 40.0, sinir)
 			var rr := Rect2(e.x * 0.5 - gen * 0.5, iy - 24 - (6 if kucuk else 0), gen, 40 if kucuk else 34)
-			draw_rect(rr, Color(Renk.PANEL, 0.8))
-			draw_rect(rr, Color(Renk.PANEL_KENAR, 0.7), false, 2.0)
+			_kutu(rr, Color(Renk.PANEL, 0.85), Color(Renk.PANEL_KENAR, 0.6), 1, 12, 6)
 			_yazi(Vector2(rr.position.x, iy), ip, boy, Renk.YAZI, rr.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
@@ -355,8 +395,7 @@ func _ocak_panel(e: Vector2) -> void:
 			ad += " %d" % (int(dunya.yukselt[id]) + 1) if not dolu else " (tam)"
 		_dugmeler.append([dr, "yukselt", id])
 		var ust := dr.has_point(_fare)
-		draw_rect(dr, Color(0.3, 0.26, 0.22) if not ust else Color(0.4, 0.34, 0.28))
-		draw_rect(dr, Renk.PANEL_KENAR if yeter else Renk.MUREKKEP, false, 2.0)
+		_kutu(dr, Color(0.3, 0.26, 0.22) if not ust else Color(0.4, 0.34, 0.28), Renk.PANEL_KENAR if yeter else Renk.MUREKKEP, 2, 7)
 		_yazi(dr.position + Vector2(8, 19), ad, 16, Renk.YAZI if yeter else Renk.SOLUK)
 		if not dolu:
 			_bedel_yaz(dr.position + Vector2(6, 40), bedel, 15)
@@ -380,8 +419,7 @@ func _yapi_cubugu(e: Vector2, i: int) -> void:
 		var r := Rect2(x0 + k * (kg + 6.0), y0, kg, 56)
 		var secili := int(o["secili"]) == k
 		var yeter := dunya.karsilar(y["gerek"])
-		draw_rect(r, Color(Renk.PANEL, 0.88 if secili else 0.65))
-		draw_rect(r, Renk.OYUNCU[i] if secili else Renk.MUREKKEP, false, 3.0 if secili else 2.0)
+		_kutu(r, Color(0.19, 0.15, 0.12, 0.94) if secili else Color(Renk.PANEL, 0.72), Renk.OYUNCU[i] if secili else Color(1, 1, 1, 0.10), 3 if secili else 1, 9, 5)
 		_dugmeler.append([r, "sec_yapi", [i, k]])
 		if kg < 90.0: # dar yer: ad yok, simge üstte, bedel altta
 			_yapi_simge(r.position + Vector2(kg * 0.5, 18), y["id"])

@@ -123,3 +123,11 @@
 
 ## v0.7.0 (23.12.2026)
 - Kazma, kırılan taş, tahta ve dolgu sesleri hazır ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
+
+## Görünüm mimarisi (v0.8.0)
+- Maden tek dörtgen: `gorunum/maden.gdshader`. Hücre türü ve doluluk 40x46'lık veri dokularından okunur, kazınca yalnız ilgili pikseller değişir (`sahne._maden_yenile`). Dokular `doku/` içinde, kodla üretildi.
+- Işık: `gorunum/isik.gdshader`. Baret feneri kayada kesilir; ocak, fener ve gün ışığı küçük dokuda, yalnız değişince hesaplanır (`_isik_guncelle`).
+- Gösterge yalnız içeriği değişince çizilir (`arayuz._hud_imza`). Eskiden çubuk sürüklenirken her karede 15-20 ms alıyordu. Tablet (Galaxy Tab A7), kazarken: 22'den 49 kare/sn'ye.
+
+## v0.8.0 (23.12.2026)
+- Yeni görünüm: dokulu toprak ve kaya, yuvarlak tünel kenarları, kayada kesilen fener ışığı, yeniden çizilmiş madenciler, yaratıklar, ocak ve gökyüzü. Telefon ve tablette belirgin biçimde daha akıcı.
