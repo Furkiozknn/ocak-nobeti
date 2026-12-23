@@ -15,6 +15,7 @@ func dogru(k: bool, ad: String) -> void:
 
 func _init() -> void:
 	var t0 := Time.get_ticks_msec()
+	seed(1) # yaratıkların çıkış yeri rastgele; tohumsuz bot testi bazen kaybediyordu
 	_harita()
 	_kazi_hareket()
 	_alanlar()
