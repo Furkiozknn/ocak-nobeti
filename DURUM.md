@@ -166,6 +166,11 @@
 - İlk gün 55 saniyeye indi, ilk gece ilk dakikada gelir; sonraki günler biraz uzadı, toplam kazı süresi aynı.
 - Android paketi v0.13.0 (sürüm kodu 1, 24.12.2026) tablette eski paketin üstüne kuruldu, kayıt korundu; koşu, geri tuşu, ana ekrandan dönüş, ekran kapanması, zorla kapatma ve uçak kipinde açılış denendi, hata yok. APK 75,2 MB, AAB 54,1 MB. Mağaza metni ve görüntüleri `D:\Claude Code\android\ocak-nobeti\magaza` içinde, betik `magaza.mjs`.
 
+## v0.13.1 (24.12.2026): kaybolan ilk dokunuş
+- Hata (tablette görüldü): oyunu parmakla başlatıp geri tuşuyla durdurunca "Devam"a ilk dokunuş kayboluyordu. Menü parmak basınca çalışıyor, oyun başlayınca `dokunmatik.gd` fare taklidini parmak kalkmadan kapatıyordu; motor o parmağı hep basılı sanıyordu.
+- Düzeltme: ortak `gorunum/dokunmatik.gd`'nin Kıyıya Vuranlar 0.12.4 ve Kopmasın 0.10.5'teki hâli kopyalandı. Taklit, basılan parmak kalkana kadar açık kalır.
+- Test: `--tikla` "geri tuşundan sonra Devam ilk dokunuşta sürdürdü" (21/21; eski dosyayla kalıyor).
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.

@@ -802,6 +802,13 @@ func _tikla_testi() -> void:
 	await _bekle(0.5)
 	await _tikla(await _dugme_bul("tekrar", null))
 	sonuc.append(["Yeni harita düğmesi yeni oyun açtı", mod == "oyun" and dunya.t < 0.5 and dunya.oyuncular.size() == 2])
+	# Oyunu başlatan parmak daha kalkmadan ekran tuşları gelir; geri tuşuyla durunca Devam yine ilk dokunuşta çalışır.
+	_istek("menu", null)
+	await _dokun(await _dugme_bul("kisi", 1))
+	await _tus(KEY_ESCAPE, 0.05)
+	var durdu := mod == "duraklat" and dunya.oyuncular.size() == 1
+	await _dokun(await _dugme_bul("surdur", null))
+	sonuc.append(["geri tuşundan sonra Devam ilk dokunuşta sürdürdü", durdu and mod == "oyun"])
 	if not eski_kayit and FileAccess.file_exists(KAYIT):
 		DirAccess.remove_absolute(KAYIT)
 	var gecen := 0
@@ -837,6 +844,16 @@ func _tikla(p: Vector2) -> void:
 	get_viewport().push_input(b, true)
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+## Motorun kendi yolundan dokunuş: menüde işe yarayan fare taklidi de denenir.
+func _dokun(p: Vector2) -> void:
+	for bas: bool in [true, false]:
+		var e := InputEventScreenTouch.new()
+		e.position = get_viewport().get_final_transform() * p
+		e.pressed = bas
+		Input.parse_input_event(e)
+		await _bekle(0.1)
 
 
 func _tus_olay(k: Key, basili: bool) -> void:
