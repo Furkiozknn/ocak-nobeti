@@ -85,6 +85,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.13.2`: nöbet biter bitmez duraklatıp yeniden başlatınca ya da menüye dönünce ödül artık iki kez yazılmaz. Bayılma uyarısı ne olacağını tam söyler, İngilizcede Türkçe kalan köz uyarıları çevrildi.
 - `v0.13.0`: ilk gün 55 saniyeye indi, ilk gece ilk dakikada gelir; sonraki günler biraz uzadı, toplam kazı süresi aynı.
 - `v0.13.1`: telefonda geri tuşuyla durdurunca menüye ilk dokunuş kaybolmaz.
 - `v0.12.1`: nöbeti yarıda bırakınca da köz ve puan yazılır; duraklatma ekranı kaç köz alacağını söyler. Hiç kazmadan ve savunmadan bekleyen nöbet köz vermez. Android uygulaması hazırlandı.

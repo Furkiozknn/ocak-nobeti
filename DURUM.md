@@ -171,6 +171,9 @@
 - Düzeltme: ortak `gorunum/dokunmatik.gd`'nin Kıyıya Vuranlar 0.12.4 ve Kopmasın 0.10.5'teki hâli kopyalandı. Taklit, basılan parmak kalkana kadar açık kalır.
 - Test: `--tikla` "geri tuşundan sonra Devam ilk dokunuşta sürdürdü" (21/21; eski dosyayla kalıyor).
 
+## v0.13.2 (25.12.2026)
+- Nöbet biter bitmez duraklatıp yeniden başlatınca ya da menüye dönünce ödül artık iki kez yazılmaz. Bayılma uyarısı ne olacağını tam söyler, İngilizcede Türkçe kalan köz uyarıları çevrildi.
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
