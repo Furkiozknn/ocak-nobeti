@@ -560,6 +560,8 @@ func siradaki() -> String:
 				yakin = true
 		if yakin:
 			return "Ocağa yaklaşıyorlar! Kuyunun başında dur, %s ile vur." % vur
+		if dunya.gun == 1 and not dunya.oyuncular.any(func(o: Dictionary) -> bool: return (o["p"] as Vector2).distance_to(dunya.ocak_merkez()) < 5.0):
+			return "Gece oldu: ocağın başına dön, gelenlere %s ile vur." % vur
 		if dunya.gun == 3 and dunya.saat < 12.0:
 			return "Yarasalar kazığın üstünden uçar. Fener ışığında yavaşlarlar."
 		if dunya.gun == 4 and dunya.saat < 12.0:

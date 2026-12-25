@@ -435,6 +435,9 @@ func _olaylari_isle() -> void:
 				arayuz.bildir("Ocak gece onarılmaz; sabahı bekle.", Renk.KOTU, 1.8)
 			"ocaga_gel":
 				arayuz.bildir("Yükseltmek için ocağa dön.", Renk.SOLUK, 1.5)
+			"kaya":
+				ses.cal("yetmez", 1.0, -6.0)
+				arayuz.bildir("Bu kaya kırılmaz, çevresinden kaz.", Renk.YAZI, 2.5)
 			"yukseldi":
 				ses.cal("ors")
 				ses.cal("yukseldi", 1.0, -3.0)

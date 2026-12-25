@@ -18,6 +18,10 @@ const GUNDUZ := 109.0
 const ILK_GUNDUZ := 55.0 # ilk gün kısa: oyuncu geceyi ilk dakikada görür (altı günün toplamı yine 600 sn)
 const GECE := 55.0
 const GECE_SAYISI := 6 # 6. geceyi atlatınca kazanılır
+const ILK_GECE_ACELE := 2.6 # ilk gece yaratıklar ocağa yaklaşana kadar bu kat hızlı gelir ve kemirir: oyuncu geceyi beklemesin
+const ILK_GECE_HASAR := 0.5 # erken geldikleri için ilk gece ocağa yarım vururlar; altı gecenin zorluğu aynı kalır
+const ACELE_BITIS := 8.0 # ocağa bu kadar hücre kalınca olağan hıza iner
+const KAYA_UYARI := 0.35 # kırılmayan kayaya bu kadar bastırınca söylenir
 const DOGUS_SPAWN := 25.0 # gecenin ilk bu kadar saniyesinde yaratık çıkar
 
 # Oyuncu

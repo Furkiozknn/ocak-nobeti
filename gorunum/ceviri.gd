@@ -177,6 +177,9 @@ const TABLO := [
 	["Ocağa dön: 3 ile ocak zırhı al, gelen hasar azalır.", "Return to the hearth: 3 buys armor and cuts damage."],
 	["Gece geliyor. Kuyuya kazık ya da kule kur, ocağın başına dön.", "Night is coming. Put stakes or a tower in the shaft and return to the hearth."],
 	["Kaz ve topla. Görülmemiş karanlıkta mağaralar var; onlara tünel açma.", "Dig and gather. Caves hide in the dark; don't tunnel into them."],
+	["Bu kaya kırılmaz, çevresinden kaz.", "This rock won't break, dig around it."],
+	["Gece oldu: ocağın başına dön, gelenlere Boşluk ile vur.", "Night is here: go back to the hearth and hit them with Space."],
+	["Gece oldu: ocağın başına dön, gelenlere Boşluk / Enter ile vur.", "Night is here: go back to the hearth and hit them with Space / Enter."],
 	["Kazık kurabilirsin: Q ile seç, E ile bulunduğun tünele kur.", "You can build stakes: Q to pick, E to build where you stand."],
 	["Ocağa dön: 1 ile kazmayı yükselt, daha hızlı kazarsın.", "Return to the hearth: 1 upgrades the pickaxe, dig faster."],
 	["Düz aşağı kazma: mağaraya ulaşan tünel ocağa otoyol olur.", "Don't dig straight down: a tunnel into a cave is a highway to the hearth."],
@@ -264,5 +267,6 @@ const DOKUNMA := [
 	["Kazık kurabilirsin: Q ile seç, E ile bulunduğun tünele kur.", "Kazık kurabilirsin: alttan seç, Kur düğmesiyle bulunduğun tünele kur.", "You can build stakes: pick below, press Build where you stand."],
 	["Ocağa dön: 3 ile ocak zırhı al, gelen hasar azalır.", "Ocağa dön ve Zırh'a dokun, gelen hasar azalır.", "Return to the hearth and tap Armor to cut damage."],
 	["Ocağa dön: 1 ile kazmayı yükselt, daha hızlı kazarsın.", "Ocağa dön ve Kazma'ya dokun, daha hızlı kazarsın.", "Return to the hearth and tap Pickaxe to dig faster."],
+	["Gece oldu: ocağın başına dön, gelenlere Boşluk ile vur.", "Gece oldu: ocağın başına dön, gelince Vur düğmesine bas.", "Night is here: go back to the hearth, press Hit when they come."],
 	["Ocağa yaklaşıyorlar! Kuyunun başında dur, Boşluk ile vur.", "Ocağa yaklaşıyorlar! Kuyunun başında dur, Vur düğmesine bas.", "They are near the hearth! Stand by the shaft and press Hit."],
 ]

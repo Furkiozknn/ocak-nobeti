@@ -18,6 +18,7 @@ func _init() -> void:
 	seed(1) # yaratıkların çıkış yeri rastgele; tohumsuz bot testi bazen kaybediyordu
 	_harita()
 	_kazi_hareket()
+	_ilk_dakika()
 	_alanlar()
 	_yeni_kurallar()
 	_surum02()
@@ -46,6 +47,38 @@ func _sur(d: Dunya, sn: float, g: Array) -> Array:
 		for o: Dictionary in d.olaylar:
 			olay.append(o["tur"])
 	return olay
+
+
+## İlk gece yaratık ocağa ilk yarıda yaklaşır, yarım vurur; kırılmayan kaya bir kez haber verilir.
+func _ilk_dakika() -> void:
+	var gorus: Array = []
+	for s in 6:
+		var d := _yeni(1, 100 + s)
+		d.saat = d.gunduz()
+		var yaklasti := 99.0
+		while d.gun == 1 and yaklasti > 98.0:
+			d.adim(1.0 / 30.0, [{}])
+			if d.yaratiklar.any(func(y: Dictionary) -> bool: return (y["p"] as Vector2).distance_to(d.ocak_merkez()) < 6.0):
+				yaklasti = d.saat
+		gorus.append(yaklasti)
+	gorus.sort()
+	dogru(gorus[-1] < 45.0 and gorus[2] < 30.0, "ilk gece yaratık beklenmeden gelir " + str(gorus))
+	var g := _yeni()
+	g.gece = true
+	g._yaratik_cikar("surungen", 0)
+	dogru(g.yaratiklar[0]["acele"], "ilk gece acele eder")
+	g.yaratiklar[0]["p"] = g.ocak_merkez()
+	_sur(g, 0.05, [{}])
+	dogru(absf(g.ocak_can - (Veri.OCAK_CAN - 12.0 * Veri.ILK_GECE_HASAR)) < 0.01, "ilk gece ocağa yarım hasar")
+	g.gun = 2
+	g._yaratik_cikar("surungen", 0)
+	dogru(not g.yaratiklar[0]["acele"], "ikinci geceden sonra olağan hız")
+	var k := _yeni()
+	k.harita.koy(20, 8, Veri.BOS)
+	k.harita.koy(20, 9, Veri.KAYA)
+	k.oyuncular[0]["p"] = Vector2(20.5, 8.5)
+	var olay := _sur(k, 1.5, [{"hareket": Vector2(0, 1)}])
+	dogru(olay.count("kaya") == 1, "kırılmayan kaya bir kez söylenir")
 
 
 ## Hücreyi boşaltıp düz tünel açar (test kurulumu).
@@ -306,6 +339,7 @@ func _surum02() -> void:
 	dogru(d3.yukselt_al(0, "zirh") and int(d3.yukselt["zirh"]) == 1, "ocak zırhı alındı")
 	d3.oyuncular[0]["p"] = Vector2(3.5, 2.5)
 	d3.gece = true
+	d3.gun = 2 # ilk gece hasar yarımdır
 	d3._yaratik_cikar("surungen", 0)
 	d3.yaratiklar[0]["p"] = d3.ocak_merkez()
 	_sur(d3, 0.05, [{}])

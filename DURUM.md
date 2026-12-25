@@ -174,14 +174,20 @@
 ## v0.13.2 (25.12.2026)
 - Nöbet biter bitmez duraklatıp yeniden başlatınca ya da menüye dönünce ödül artık iki kez yazılmaz. Bayılma uyarısı ne olacağını tam söyler, İngilizcede Türkçe kalan köz uyarıları çevrildi.
 
+## İlk dakika (25.12.2026, yayınlanmadı)
+- İlk gece yaratıklar ocağa 8 hücre kalana kadar 2,6 kat hızlı gelir ve kemirir (`acele`, `Veri.ILK_GECE_ACELE`). Sebep: gece 55. saniyede başlıyordu ama ilk yaratık ortalama gecenin 37. saniyesinde görünüyor, 40 haritanın 8'inde hiç görünmüyordu. Şimdi ortalama 20, en geç 30.
+- Erken geldikleri için ilk gece ocağa yarım vururlar (`ILK_GECE_HASAR`). Profiller (Normal ve Kolay) eskiyle aynı düzeyde.
+- Kırılmayan kayaya bastırınca "Bu kaya kırılmaz, çevresinden kaz." (`kaya` olayı); acemi 40 haritanın 34'ünde böyle bir kayaya takılıyordu.
+- İlk gece ocaktan uzaktaysan ipucu satırı geri dönmeni ve nasıl vuracağını söyler.
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
 
 - Ortak `market.gd` eski sürüm: sahip olunan ürünün sonraki kademesi kilitliyse ürün sönük ve "Kilitli" görünüyor. Yenisi `issiz-ada/gorunum/market.gd`.
 - Web menüsünde 960x540'ta "v0.13.0 · kaynaklar" satırı başlığın sonuna değiyor.
-- Seçili kurulabilir şeyin (Dolgu, Fener, Kıvılcım, Barut) altında tek cümlelik açıklama; kırılmayan kayaya vurunca "Bu kaya kırılmaz".
+- Seçili kurulabilir şeyin (Dolgu, Fener, Kıvılcım, Barut) altında tek cümlelik açıklama.
 - Uyarı bandı açık panelin ve ocak kutusunun üstüne geliyor: altına taşınsın.
-- Bütün yaratıklar ölünce "sabahı çağır"; nöbet sonunda sıradaki market hedefi; ilk 20 saniyede tek bir yaratık.
+- Bütün yaratıklar ölünce "sabahı çağır"; nöbet sonunda sıradaki market hedefi.
 - Kapı planı "3 gece atlat" gibi bir başarıyla da gelsin; Market düğmesi hep aynı renkte kalsın.
 - Telefonda yazılar küçük (13-21 birim, yaklaşık 7-10 dp).
