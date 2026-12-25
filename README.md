@@ -85,6 +85,7 @@ Normal zorlukta hiç yapı kurmayan oyuncu kaybeder; Kolay bunun için var.
 
 ## Sürüm
 
+- `v0.13.3`: ilk gece yaratıklar ocağa daha çabuk gelir ama yarım vurur, gece artık boş beklemeyle geçmez. Kırılmayan kayaya bastırınca çevresinden kazman gerektiği yazar. İlk gece ocaktan uzaktaysan geri dönmen ve nasıl vuracağın söylenir.
 - `v0.13.2`: nöbet biter bitmez duraklatıp yeniden başlatınca ya da menüye dönünce ödül artık iki kez yazılmaz. Bayılma uyarısı ne olacağını tam söyler, İngilizcede Türkçe kalan köz uyarıları çevrildi.
 - `v0.13.0`: ilk gün 55 saniyeye indi, ilk gece ilk dakikada gelir; sonraki günler biraz uzadı, toplam kazı süresi aynı.
 - `v0.13.1`: telefonda geri tuşuyla durdurunca menüye ilk dokunuş kaybolmaz.
