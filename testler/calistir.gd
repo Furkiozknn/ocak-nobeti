@@ -67,9 +67,12 @@ func _ilk_dakika() -> void:
 	g.gece = true
 	g._yaratik_cikar("surungen", 0)
 	dogru(g.yaratiklar[0]["acele"], "ilk gece acele eder")
+	g.yaratiklar[0]["p"] = g.ocak_merkez()
+	_sur(g, 0.05, [{}])
+	dogru(absf(g.ocak_can - (Veri.OCAK_CAN - 12.0 * Veri.ILK_GECE_HASAR)) < 0.01, "ilk gece ocağa yarım hasar")
 	g.gun = 2
 	g._yaratik_cikar("surungen", 0)
-	dogru(not g.yaratiklar[1]["acele"], "ikinci geceden sonra olağan hız")
+	dogru(not g.yaratiklar[0]["acele"], "ikinci geceden sonra olağan hız")
 	var k := _yeni()
 	k.harita.koy(20, 8, Veri.BOS)
 	k.harita.koy(20, 9, Veri.KAYA)
@@ -336,6 +339,7 @@ func _surum02() -> void:
 	dogru(d3.yukselt_al(0, "zirh") and int(d3.yukselt["zirh"]) == 1, "ocak zırhı alındı")
 	d3.oyuncular[0]["p"] = Vector2(3.5, 2.5)
 	d3.gece = true
+	d3.gun = 2 # ilk gece hasar yarımdır
 	d3._yaratik_cikar("surungen", 0)
 	d3.yaratiklar[0]["p"] = d3.ocak_merkez()
 	_sur(d3, 0.05, [{}])
