@@ -233,7 +233,7 @@ func _yaratik_cikar(tur: String, yuva: int) -> void:
 	var m: Vector2i = harita.yuvalar[yuva % harita.yuvalar.size()]
 	var bilgi: Dictionary = Veri.YARATIK[tur]
 	var p := merkez(m) + Vector2(randf_range(-0.6, 0.6), randf_range(-0.4, 0.4))
-	yaratiklar.append({"tur": tur, "p": p, "can": bilgi["can"], "kemir_t": 0.0, "kemir_hucre": Vector2i(-1, -1), "hasar_t": 0.0, "yavas": false, "vurulma_t": 0.0})
+	yaratiklar.append({"tur": tur, "p": p, "can": bilgi["can"], "kemir_t": 0.0, "kemir_hucre": Vector2i(-1, -1), "hasar_t": 0.0, "yavas": false, "vurulma_t": 0.0, "acele": gun == 1})
 	olaylar.append({"tur": "yaratik", "p": p, "yaratik": tur})
 
 
@@ -325,9 +325,15 @@ func _kaz(i: int, o: Dictionary, dt: float) -> void:
 	var yon: Vector2 = o["yon"]
 	var c := hucre((o["p"] as Vector2) + yon * (Veri.GOVDE + 0.25))
 	if c == hucre(o["p"]) or not harita.kazilabilir(c.x, c.y):
+		var kaya := c != hucre(o["p"]) and c.y > Veri.YUZEY and harita.al(c.x, c.y) == Veri.KAYA
+		var once := float(o.get("kaya_t", 0.0))
+		o["kaya_t"] = once + dt if kaya else 0.0
+		if once < Veri.KAYA_UYARI and float(o["kaya_t"]) >= Veri.KAYA_UYARI:
+			olaylar.append({"tur": "kaya", "i": i, "p": merkez(c)})
 		o["kazi_t"] = 0.0
 		o["kazi_hucre"] = Vector2i(-1, -1)
 		return
+	o["kaya_t"] = 0.0
 	if c != o["kazi_hucre"]:
 		o["kazi_hucre"] = c
 		o["kazi_t"] = 0.0
@@ -655,7 +661,7 @@ func _yaratiklar_adim(dt: float) -> void:
 		var simdi := _alan(alan, c)
 		# Ocağa vardı mı?
 		if (y["p"] as Vector2).distance_to(ocak_merkez()) < 0.7:
-			var zarar: float = float(bilgi["hasar"]) * (0.7 if kolay else 1.0) * (1.0 - Veri.ZIRH_AZALT * int(yukselt["zirh"]))
+			var zarar: float = float(bilgi["hasar"]) * (0.7 if kolay else 1.0) * (Veri.ILK_GECE_HASAR if y.has("acele") and gun == 1 else 1.0) * (1.0 - Veri.ZIRH_AZALT * int(yukselt["zirh"]))
 			ocak_can -= zarar
 			sayac["ocak_hasar"] += zarar
 			olaylar.append({"tur": "ocak_vuruldu", "p": y["p"], "hasar": zarar, "yaratik": y["tur"]})
@@ -686,7 +692,10 @@ func _yaratiklar_adim(dt: float) -> void:
 			if v < en - 0.001:
 				en = v
 				sonraki = n
-		var hiz: float = bilgi["hiz"]
+		var acele := Veri.ILK_GECE_ACELE if y.get("acele", false) else 1.0
+		if acele > 1.0 and (y["p"] as Vector2).distance_to(ocak_merkez()) < Veri.ACELE_BITIS:
+			y["acele"] = false
+		var hiz: float = float(bilgi["hiz"]) * acele
 		y["yavas"] = _fenerde(y["p"])
 		if y["yavas"]:
 			hiz *= float(bilgi.get("fener", Veri.FENER_YAVAS))
@@ -701,7 +710,7 @@ func _yaratiklar_adim(dt: float) -> void:
 			if y["kemir_hucre"] != sonraki:
 				y["kemir_hucre"] = sonraki
 				y["kemir_t"] = 0.0
-			y["kemir_t"] = float(y["kemir_t"]) + dt
+			y["kemir_t"] = float(y["kemir_t"]) + dt * acele
 			var k := harita.al(sonraki.x, sonraki.y)
 			var sure: float = (Veri.KAPI_KEMIR if kapi else float(Veri.KEMIR_SURE.get(k, 99.0))) * (0.6 if y["tur"] == "dev" else 1.0)
 			if y["kemir_t"] >= sure:
