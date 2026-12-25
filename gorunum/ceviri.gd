@@ -43,6 +43,7 @@ const TABLO := [
 	["Markette yeni: {}", "New in the market: {}"],
 	["Market  ·  # köz", "Market  ·  # embers"],
 	["# köz eksik", "# embers short"],
+	["# köz eksik.", "# embers short."],
 	["+# köz  ·  Seviye #", "+# embers  ·  Level #"],
 	["Atlattığın her gece ve yendiğin yaratıklar köz bırakır.", "Every night survived and creature beaten leaves embers."],
 	["Atlatılan gece 10, yenilen yaratık 1, zafer 30 puan. Seviye yükseldikçe yeni ürün açılır.", "Night survived 10, creature beaten 1, victory 30 points. New items unlock as your level rises."],
