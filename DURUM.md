@@ -171,6 +171,9 @@
 - Düzeltme: ortak `gorunum/dokunmatik.gd`'nin Kıyıya Vuranlar 0.12.4 ve Kopmasın 0.10.5'teki hâli kopyalandı. Taklit, basılan parmak kalkana kadar açık kalır.
 - Test: `--tikla` "geri tuşundan sonra Devam ilk dokunuşta sürdürdü" (21/21; eski dosyayla kalıyor).
 
+## v0.13.2 (25.12.2026)
+- Nöbet biter bitmez duraklatıp yeniden başlatınca ya da menüye dönünce ödül artık iki kez yazılmaz. Bayılma uyarısı ne olacağını tam söyler, İngilizcede Türkçe kalan köz uyarıları çevrildi.
+
 ## İlk dakika (25.12.2026, yayınlanmadı)
 - İlk gece yaratıklar ocağa 8 hücre kalana kadar 2,6 kat hızlı gelir ve kemirir (`acele`, `Veri.ILK_GECE_ACELE`). Sebep: gece 55. saniyede başlıyordu ama ilk yaratık ortalama gecenin 37. saniyesinde görünüyor, 40 haritanın 8'inde hiç görünmüyordu. Şimdi ortalama 20, en geç 30.
 - Erken geldikleri için ilk gece ocağa yarım vururlar (`ILK_GECE_HASAR`). Profiller (Normal ve Kolay) eskiyle aynı düzeyde.

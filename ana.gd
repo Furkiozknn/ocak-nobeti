@@ -157,11 +157,11 @@ func _istek(eylem: String, veri: Variant) -> void:
 			mod = "oyun"
 			arayuz.mod = "oyun"
 		"tekrar":
-			if mod == "duraklat" and not _oto:
+			if mod == "duraklat" and not _oto and not dunya.bitti:   # biten nöbet zaten yazıldı
 				_kazanci_yaz()
 			oyun_ac(oyuncu_sayisi)
 		"menu":
-			if mod == "duraklat" and not _oto:
+			if mod == "duraklat" and not _oto and not dunya.bitti:   # biten nöbet zaten yazıldı
 				_kazanci_yaz()
 			_menuye_don()
 		"market":
@@ -467,8 +467,8 @@ func _olaylari_isle() -> void:
 				ses.cal("yara")
 			"bayildi":
 				ses.cal("bayildi")
-				var kim := "Bayıldın" if oyuncu_sayisi == 1 else Renk.OYUNCU_AD[int(o["i"])] + " bayıldı"
-				arayuz.bildir(kim + ", ocakta kalkacak.", Renk.KOTU, 3.0)
+				var kim := "Bayıldın, ocakta kalkacaksın." if oyuncu_sayisi == 1 else Renk.OYUNCU_AD[int(o["i"])] + " bayıldı, ocakta kalkacak."
+				arayuz.bildir(kim, Renk.KOTU, 3.0)
 			"kazik":
 				ses.cal("kazik", 1.0, -5.0)
 			"kule":
@@ -544,6 +544,9 @@ func _yukle() -> void:
 			var v: Variant = JSON.parse_string(f.get_as_text())
 			if v is Dictionary:
 				kayit = v
+				for a: String in ["puan", "en_iyi_gece", "zafer"]:      # bozuk alan oyunu durdurmasın
+					if kayit.has(a) and not (kayit[a] is float):
+						kayit.erase(a)
 	Veri.kayit_tasi(kayit)
 	ses.acik = bool(kayit.get("ses", true))
 	ses.muzik_acik = bool(kayit.get("muzik", true))
